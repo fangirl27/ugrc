@@ -885,3 +885,141 @@ Earlier statements corrected here, not edited in place: the header of
 configs/phase3_ew_calibration.yaml ("Fixed before any test-split result"), D-077 ("before any
 test result") and "test, used once" in the metadata of the rerun evaluations. The calibration
 and the no-data u do not use test data, but both were fixed after earlier test results existed.
+
+---
+
+## Follow-up to Phase 3: a more diverse agent population (2026-12-03)
+
+**D-081 (2026-12-03) Diverse agents for H2 and H3. Written before any of the new agents was built or run.**
+Approved by Rajavi on 2026-12-03 with these choices: the P3 comparison population is kept, success is
+required in both E2 scenarios, and the fixed constants stand. Section numbers below are those of this entry.
+
+**1. Why, and what we already know**
+
+Phase 3 (tag `phase3-frozen`) found H2 mostly unsupported and H3 not supported, with three agents:
+fixed mix, rolling Merton, online HMM. Both learners estimate drift from the same past returns and
+often sit at the allocation bounds, so their disagreement may be mostly estimation noise.
+
+**Question:** does a population with different decision rules change the H2 and H3 verdicts?
+
+This follow-up was designed *after* seeing the Phase 3 test results. It is therefore confirmatory
+only for the rules below and only on seeds never used before (section 4). The Phase 3 results stay
+the original result and are reported next to these, whatever the outcome.
+
+**2. The three new agents**
+
+All see only a `MarketView` (prices up to t, r, dt, bounds). All hold `warmup_pi` = 0.5 during warm-up and
+are clipped to [0, 1.5]. Each has one tuned setting with six candidates, the same budget as D-026.
+
+**A. Volatility targeting (`vol_target`).** π_t = clip(v / σ̂_t, 0, 1.5), with σ̂_t the annualised std
+(ddof 1) of the last 21 log returns. No drift estimate.
+- Tuned: v ∈ {0.05, 0.075, 0.10, 0.15, 0.20, 0.25}. Warm-up 21.
+- Belief: none, so u = 0.75 (the no-data value of D-075 and D-077).
+
+**B. Trend following (`trend`).** π_t = 1.5 × the share of three moving averages that S_t is above.
+The averages cover the last L/3, 2L/3 and L prices, S_t included, so π_t ∈ {0, 0.5, 1, 1.5}.
+- Tuned: L ∈ {21, 42, 63, 105, 126, 189}. Warm-up L. The grid stops at 189 so that B stays 189.
+- Belief: none, so u = 0.75.
+
+**C. Bayesian change-point (`bocpd`).** Bayesian online change-point detection (Adams and MacKay, 2007)
+on log returns, with unknown mean and variance in each segment and a constant hazard 1/H.
+- Prior for every segment (normal-inverse-gamma): s0² = sample variance of the first 21 returns;
+  mean r·dt, which is the Merton fraction 0.5 at s0², equal to the warm-up allocation; κ0 = 1008
+  pseudo-observations, so the prior sd of annual drift is half the annual volatility; α0 = 11;
+  β0 = (α0 − 1)·s0². No true parameter is used.
+- The first 21 returns set the prior only; the filter starts at the 22nd. No run-length truncation.
+- Allocation: the posterior over run lengths is collapsed to a mean drift and a mean variance, and
+  the same exact optimiser as rolling Merton (`mixture_optimum`, one state) is applied.
+- Belief: `("gaussian", mu_hat, se_mu, sigma)`, with se_mu² the total posterior variance of the mean
+  (within and between run lengths). u then follows D-075 unchanged.
+- Tuned: H ∈ {42, 63, 126, 252, 504, 1008}. Warm-up 21.
+- It also gives a signal, `bocpd_recent` = P(current run length < 21). This is a **baseline** for H3,
+  not part of the disagreement signal.
+
+**3. Populations**
+
+| Name | Members | Purpose |
+|---|---|---|
+| P1 | fixed mix, rolling Merton, online HMM (Phase 3 settings) | the original, confirmed on fresh seeds |
+| P2 | P1 + `vol_target`, `trend`, `bocpd` | the diverse population (primary) |
+| P3 | fixed mix, rolling Merton W = 63, 126, 189, online HMM warm-up 126, 189 | same size as P2, similar rules |
+
+P3 separates "more agents" from "more diverse agents". Its members are fixed here, not tuned.
+
+P1 agents, allocators, thresholds and logistic models are the frozen Phase 3 ones. Disagreement D_t
+is defined as in D-039: the population std of the executed allocations of every member except
+the fixed mix (five agents in P2 and in P3). It is not tuned. Burn-in B = 189 for all populations.
+
+**4. Seeds and order of work**
+
+1. Add a split `test2` (key 4) to `bench/rng.py`. Keys 0 to 3 are unchanged, so no existing path moves.
+   No code has drawn from `test2` before. Tuning and calibration scripts must refuse it.
+2. Build the agents, with unit tests and the existing poison and no-lookahead tests.
+3. Tune the three agents on train (500 paths per scenario, the eight Phase 2 scenarios, mean terminal
+   log wealth, ties to the first grid value). Val re-ranks as a check only.
+4. Tune the IU, EXP and gated allocators for P2 and P3 with the Phase 3 grids and protocol. A selection
+   at a grid edge is kept and reported; no grid is changed.
+5. Calibrate thresholds (val) and logistic models (train) for P2 and P3, with the D-070 and D-079 guards.
+6. Run the whole pipeline on dev, to find bugs. Only bug fixes may follow, each logged; a dev result
+   is never a reason to change an agent, grid, signal or criterion.
+7. Commit the code and all selections, then run `test2` **once**: 2000 paths, the eleven Phase 3 scenarios.
+   If the run dies, it may be repeated with identical code and configs, and that is logged.
+
+**5. Success criteria**
+
+Minimum effects are those of D-066: ΔAUROC 0.01, policy error 0.02, crash CVaR 0.005. "Beats" below
+means the point estimate is better by at least the minimum effect **and** the CI excludes 0.
+Bootstrap: paths, paired, 2000 replicates, as in Phase 3.
+
+*H2 (primary: P2, scenarios e2a_regime and e2b_regime)*
+
+Comparator: the single P2 agent with the highest train score, fixed before `test2` (the D-074 rule).
+
+H2 is **supported** if one allocator, IU or gated, does all of this in **both** scenarios:
+1. beats the comparator on steady-state policy error (t ≥ B), and
+2. beats the comparator on crash-window CVaR95, and
+3. beats equal weighting (EW) on steady-state policy error.
+
+Condition 3 is there because EW uses neither uncertainty nor disagreement: without it, a gain is
+just averaging. Two allocators are tried, so their CIs are 97.5% (Bonferroni).
+If 1 and 2 hold but 3 does not, the verdict is "combining helps, the signals do not". Anything
+else is "not supported", with the parts that held listed.
+
+*H3 (primary: P2, signal D_t)*
+
+- **Detection** (e2a_regime and e2b_regime, first bull → bear switch, labels as in D-071, D-072, D-078).
+  Baseline logistic model: log rolling volatility, CUSUM mean, CUSUM variance, `hmm_p_bear`,
+  `bocpd_recent`. Passes if adding D_t beats that baseline on AUROC in **both** scenarios (95% CI).
+- **Early warning** (e1p_drift against e1p_ctrl, time-matched as in D-042). Passes if D_t's AUROC beats
+  each of rolling volatility, CUSUM mean and `bocpd_recent` (95% CI for each difference).
+
+H3 is **supported** if both pass, **partly supported** if one does, and **not supported** otherwise.
+
+*Diversity (secondary)*
+
+P2 against P3 and P2 against P1, paired on the same paths: EW policy error, and the ΔAUROC from adding
+D_t to that same five-signal baseline. Claiming that diversity helps requires P2 to beat **P3**,
+not only P1.
+
+*Reported, but never used for a verdict*
+
+All other scenarios, metrics and allocators; volatility-normalised disagreement; bear → bull; alarm
+delays; IU at no-data u = 0 and 0.375 (dev split only); how often each agent is at a bound; and
+correlations between the agents' policy errors.
+
+**6. Limits known in advance**
+
+- All agents see one price series, so D_t is a function of the same data as the detectors. It can only
+  add information that those particular detectors miss.
+- The tuning score favours low exposure (D-045). It may pick v = 0.05, which makes `vol_target` close to
+  the fixed mix of 0.25 at σ = 0.20. That is kept and reported.
+- The fixed mix has low crash losses mainly because it holds little. H2 condition 2 may fail for
+  that reason alone.
+- In E2 the crash CVaR used about 675 of 2000 paths in Phase 3 (those with a usable first switch), so
+  its worst 5% is about 34 paths and its CIs are wide.
+- In e2a only the drift changes, and no Phase 3 signal beat chance there. Requiring both E2 scenarios
+  makes H3 detection a strict test.
+- `vol_target` and `trend` have no belief, so IU treats them like the fixed mix (u = 0.75). Phase 3
+  showed that IU depends on this value.
+
+This entry does not change the Phase 5 protocol (D-062 to D-067), including its H4 populations.
