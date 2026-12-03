@@ -33,6 +33,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.linalg.blas import dgemm
+
+
+def matmul(A: np.ndarray, B: np.ndarray) -> np.ndarray:
+    """A @ B through SciPy's BLAS. Some NumPy builds have none, which makes the 2000-path
+    bootstrap 250 times slower. Pair counts and path counts are integers or halves far
+    below 2^53, so both routes are exact and identical (tested)."""
+    return dgemm(1.0, np.asarray(A, float).T, np.asarray(B, float).T, trans_a=1, trans_b=1)
 
 
 # ------------------------------------------------------------------ AUROC
@@ -82,7 +90,7 @@ def auroc_from_pairs(M: np.ndarray, n1: np.ndarray, n0: np.ndarray, C: np.ndarra
     """AUROC for the full sample (C None) or per replicate row of C."""
     if C is None:
         C = np.ones((1, M.shape[0]))
-    num = np.einsum("bp,bp->b", C @ M, C)
+    num = np.einsum("bp,bp->b", matmul(C, M), C)
     den = (C @ n1) * (C @ n0)
     with np.errstate(invalid="ignore", divide="ignore"):
         return np.where(den > 0, num / den, np.nan)
@@ -154,8 +162,8 @@ def auroc_boot_stratified(score, label, stratum, path, n_paths: int, C: np.ndarr
         np.fill_diagonal(N, 0.0)
 
     def q(Cm):
-        num = np.einsum("bp,bp->b", Cm @ M, Cm)
-        den = np.einsum("bp,bp->b", Cm @ N, Cm)
+        num = np.einsum("bp,bp->b", matmul(Cm, M), Cm)
+        den = np.einsum("bp,bp->b", matmul(Cm, N), Cm)
         with np.errstate(invalid="ignore", divide="ignore"):
             return np.where(den > 0, num / den, np.nan)
 

@@ -1023,3 +1023,24 @@ correlations between the agents' policy errors.
   showed that IU depends on this value.
 
 This entry does not change the Phase 5 protocol (D-062 to D-067), including its H4 populations.
+
+**D-082 (2026-12-03) Implementation choices for D-081. Written before any agent was tuned or scored.**
+These settle points D-081 left open. No new agent has been run on train, val, test or test2; dev paths
+were used only with placeholder settings, to test the code.
+- Code: src/bench/diverse.py, scripts/tune_diverse.py, calibrate_diverse.py and run_diverse.py. P1 run
+  through it equals the Phase 3 pipeline exactly on dev paths (agents, allocators and signals, tested).
+- Thresholds that Phase 3 already set stay frozen. Only bocpd_recent and the P2 and P3 disagreement
+  signals get new ones.
+- The five-signal logistic baseline is fitted once and shared by the three populations, each of which
+  adds its own D_t. The frozen Phase 3 models are scored beside them on P1.
+- H2: the 97.5% level applies to every IU and gated comparison in P2; all other intervals are 95%.
+- Diversity: "helps" is decided separately for policy error and for detection. Each needs P2 to beat P3
+  by the minimum effect, with a 95% CI excluding 0, in both E2 scenarios.
+- Correlations between agents are those of the signed allocation errors over cells t >= B.
+- The full-information checkpoint (D-038) is not repeated: outside the jump scenarios it holds by
+  construction for any allocation, because the reference maximises each step's expected log growth.
+- test2 is guarded in code: the checkout must be clean, a full dev run must have finished, and a finished
+  test2 run blocks any other. An unfinished one can be repeated only with unchanged src, configs
+  and scripts (compared by git tree hash).
+- ewstats.py now multiplies matrices through SciPy's BLAS, because this NumPy build has none. The entries
+  are integers and halves, so the results are bit-identical (tested).
