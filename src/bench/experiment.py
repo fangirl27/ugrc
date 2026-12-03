@@ -37,6 +37,7 @@ from bench.oracle_matched import (
     FilteredMertonReference, InfoMatchedOracle, RegimeModel, run_matched_oracle, run_reference,
 )
 from bench.portfolio import Rollout, run_agent, run_oracle
+from bench.rng import TEST_SPLITS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -70,7 +71,7 @@ def references(market: MarketPaths) -> References:
 # ------------------------------------------------------------------ tuning
 def tuning_runs(acfg: AgentsConfig, cfg: Config, split: str, n_paths: int, log=print) -> pd.DataFrame:
     """Terminal log wealth of every grid agent on (cfg, split). One row per (agent, path)."""
-    if split == "test":
+    if split in TEST_SPLITS:
         raise ValueError("never tune on test seeds")
     m = simulate(cfg, split, n_paths)
     rows = []

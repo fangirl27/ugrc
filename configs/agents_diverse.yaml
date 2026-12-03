@@ -1,0 +1,18 @@
+# The three agents of D-081. Fixed on 2026-12-03 before any of them was run.
+# configs/agents.yaml (Phase 2) is unchanged, so its hash and every frozen result still match.
+name: agents_diverse_v1
+
+warmup_pi: 0.5            # as in agents.yaml
+
+# Six candidates each, the same budget as the Phase 2 agents (D-026).
+vol_target:
+  grid: [0.05, 0.075, 0.10, 0.15, 0.20, 0.25]      # annual volatility target v
+  window: 21                                       # returns in the volatility estimate
+trend:
+  grid: [21, 42, 63, 105, 126, 189]                # longest average L; the others are L/3 and 2L/3
+bocpd:
+  grid: [42, 63, 126, 252, 504, 1008]              # expected segment length H (hazard 1/H)
+  init: 21                # first returns: set the prior variance, then are not used again
+  kappa0: 1008            # prior pseudo-observations of the mean (prior drift sd = half the volatility)
+  alpha0: 11              # inverse-gamma shape of the variance prior
+  recent: 21              # bocpd_recent = P(current run length < recent)

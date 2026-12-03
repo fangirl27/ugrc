@@ -10,6 +10,7 @@ Splits
   train : fitting / tuning learned agents (Phase 4+), and tuning rolling windows
   val   : model selection
   test  : final reported results only; never used for tuning
+  test2 : fresh final seeds for the diverse-agent follow-up, run once (D-081)
   dev   : simulator and oracle validation, unit tests, plots during development
 """
 
@@ -19,7 +20,8 @@ from enum import IntEnum
 
 import numpy as np
 
-SPLITS = {"train": 0, "val": 1, "test": 2, "dev": 3}
+SPLITS = {"train": 0, "val": 1, "test": 2, "dev": 3, "test2": 4}
+TEST_SPLITS = frozenset({"test", "test2"})      # never used for tuning or calibration
 
 
 class Stream(IntEnum):
