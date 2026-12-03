@@ -1,0 +1,9 @@
+# Precursor family, control (D-033). The e1_crash shock moved to tau = 315 with no
+# lead-in. Fixed 2026-10-22, before any Phase 3 result. Its paths are the
+# time-matched negatives for the two lead-in scenarios below.
+extends: _base.yaml
+name: e1p_ctrl
+environment: E1
+shocks:
+  - {type: jump, value: -0.10, tau: 315}    # listed first: shock index 0 = the crash time
+  - {type: vol, value: 0.40, tau: 315}

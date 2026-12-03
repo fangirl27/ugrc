@@ -1,0 +1,12 @@
+# Hidden two-state Markov regime, bull and bear differ in drift and volatility (D-018).
+# Fixed 2026-10-21, before any agent results.
+extends: _base.yaml
+name: e2b_regime
+environment: E2
+market:
+  sigma: 0.15                      # = bull sigma (starting state)
+regime:
+  mu: [0.08, -0.10]                # bull, bear
+  sigma: [0.15, 0.30]
+  expected_duration: [252, 63]
+  p0: [1.0, 0.0]

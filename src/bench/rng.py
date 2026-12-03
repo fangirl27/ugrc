@@ -1,0 +1,45 @@
+"""Seed management.
+
+Every random draw is addressed by (master, split, path, stream), so:
+  * path i is identical no matter how many paths are generated alongside it,
+    which is what makes paired comparisons across agents and runs possible;
+  * the train / val / test / dev pools can never overlap;
+  * adding a new random stream (e.g. RL exploration) never shifts existing ones.
+
+Splits
+  train : fitting / tuning learned agents (Phase 4+), and tuning rolling windows
+  val   : model selection
+  test  : final reported results only; never used for tuning
+  dev   : simulator and oracle validation, unit tests, plots during development
+"""
+
+from __future__ import annotations
+
+from enum import IntEnum
+
+import numpy as np
+
+SPLITS = {"train": 0, "val": 1, "test": 2, "dev": 3}
+
+
+class Stream(IntEnum):
+    DIFFUSION = 0   # Brownian shocks Z
+    SHOCK_TIMES = 1  # draws of random shock times tau
+    REGIME = 2      # hidden regime path (E2), D-019
+    # 3+ reserved for agents (exploration noise, LLM sampling, ...)
+
+
+def path_seed(master: int, split: str, path: int, stream: Stream) -> np.random.SeedSequence:
+    if split not in SPLITS:
+        raise ValueError(f"split must be one of {list(SPLITS)}, got {split!r}")
+    if path < 0:
+        raise ValueError("path index must be non-negative")
+    return np.random.SeedSequence(entropy=master, spawn_key=(SPLITS[split], int(path), int(stream)))
+
+
+def path_rng(master: int, split: str, path: int, stream: Stream) -> np.random.Generator:
+    return np.random.Generator(np.random.PCG64(path_seed(master, split, path, stream)))
+
+
+def path_indices(n_paths: int, start: int = 0) -> np.ndarray:
+    return np.arange(start, start + n_paths, dtype=np.int64)

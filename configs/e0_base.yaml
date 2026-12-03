@@ -1,0 +1,3 @@
+extends: _base.yaml
+name: e0_base
+environment: E0

@@ -1,0 +1,10 @@
+# Hidden two-state Markov regime, drift-only difference (D-018). Fixed 2026-10-21,
+# before any agent results. market.mu / market.sigma must equal the starting state.
+extends: _base.yaml
+name: e2a_regime
+environment: E2
+regime:
+  mu: [0.08, 0.00]                 # bull, bear
+  sigma: [0.20, 0.20]
+  expected_duration: [252, 63]     # mean sojourn in steps; switch prob per step = 1 / duration
+  p0: [1.0, 0.0]                   # start in bull

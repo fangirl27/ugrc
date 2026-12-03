@@ -1,0 +1,19 @@
+# Shared defaults. Every other config inherits these via `extends:`.
+# Fixed before any results were seen (see DECISIONS.md, D-001 to D-006).
+market:
+  r: 0.03            # continuously compounded risk-free rate, per year
+  mu: 0.08           # drift of the risky asset, per year
+  sigma: 0.20        # volatility of the risky asset, per year
+  s0: 100.0
+  steps_per_year: 252
+  n_steps: 504       # 2 years of daily steps
+portfolio:
+  w0: 1.0
+  pi_min: 0.0        # long-only
+  pi_max: 1.5        # up to 1.5x leverage
+oracle:
+  gh_nodes: 64       # Gauss-Hermite nodes for the exact one-step expectation
+  xtol: 1.0e-12      # tolerance on the optimal fraction
+seeds:
+  master: 20261020   # never change once results exist; add a new config instead
+shocks: []

@@ -1,0 +1,5 @@
+extends: _base.yaml
+name: e1_jump
+environment: E1
+shocks:
+  - {type: jump, value: -0.10, tau: 252}    # one-off -10% simple return over (252, 253]

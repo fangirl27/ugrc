@@ -1,0 +1,144 @@
+# Phase 4 reinforcement-learning agent. Fixed on 2026-10-23 before any Phase 4
+# training run, val score or test result (DECISIONS.md D-048 to D-058). Its hash is
+# stored with every Phase 4 model and evaluation. Time is in decision steps.
+# v2 (D-060): PPO failed the learnability gate (D-059); the algorithm is now SAC.
+# Everything else (observation, reward, gamma, network size, budget, grid, gate,
+# training distribution, evaluation) is unchanged. The ppo section is kept for the record.
+name: phase4_v2
+
+algorithm: sac            # Stable-Baselines3 SAC (D-060); v1 used ppo (D-048, failed the gate, D-059)
+
+action:
+  # The policy outputs a in [-1, 1] (SB3 clips sampled actions to the box);
+  # allocation pi = pi_min + (a + 1) / 2 * (pi_max - pi_min), i.e. [0, 1.5].
+  # Evaluation uses the mean of the Gaussian policy (deterministic), clipped the same way.
+  space: [-1.0, 1.0]
+
+reward:
+  # One-step log-wealth increment log W_{t+1} - log W_t from the simulator's own
+  # wealth update, times a positive constant for numerical conditioning only (D-049).
+  scale: 100.0
+  gamma: 0.0              # log utility, no costs: the problem is myopic (D-021, D-049)
+
+observation:
+  # Window of the last L observed log returns (zero-padded before t = L), each divided
+  # by return_scale; the share of the window that is filled, min(t, L) / L; the
+  # previous executed allocation; and time t / horizon. Nothing else (D-050).
+  return_scale: 0.0126    # = 0.2 * sqrt(1/252); a fixed constant, not an estimate
+  horizon: 504            # public episode length used to scale time
+  initial_prev_pi: 0.5    # "previous allocation" shown at t = 0 (= agents.yaml warmup_pi)
+
+network:
+  hidden: [64, 64]
+  activation: tanh
+  log_std_init: -1.0      # initial policy std 0.37 in a-space (0.28 in allocation)
+
+ppo:
+  n_envs: 64              # paths simulated in parallel per rollout
+  n_steps: 128            # steps per env per rollout -> 8192 transitions per update
+  batch_size: 1024
+  n_epochs: 10
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  gae_lambda: 1.0         # irrelevant at gamma = 0 (advantage = r_t - V(s_t))
+
+sac:                      # D-060, fixed before any SAC training run
+  n_envs: 64              # paths simulated in parallel (same lockstep env as PPO)
+  buffer_size: 1000000    # transitions
+  learning_starts: 50000  # uniform random actions before the first update
+  batch_size: 256
+  tau: 0.005              # target-network smoothing (irrelevant at gamma = 0: the target is r_t)
+  train_freq: 1           # one gradient step per vector-env step (64 transitions)
+  gradient_steps: 1
+  ent_coef: auto          # entropy temperature tuned to the target entropy
+  target_entropy: auto    # SB3 default, -dim(action) = -1
+
+budget:
+  timesteps: 20000000     # per training run, every run: gate, selection, final, narrow (D-053)
+  checkpoint_every: 2000000
+
+# Equal tuning budget: six candidates, like every other family (D-026, D-037).
+# Grid = observation window L x learning rate.
+tuning:
+  grid:
+    - {window: 21,  learning_rate: 1.0e-4}
+    - {window: 21,  learning_rate: 3.0e-4}
+    - {window: 63,  learning_rate: 1.0e-4}
+    - {window: 63,  learning_rate: 3.0e-4}
+    - {window: 189, learning_rate: 1.0e-4}
+    - {window: 189, learning_rate: 3.0e-4}
+  selection_seed: 100     # training seed used for the six selection runs only
+  # Score: mean terminal log wealth on val seeds, every Phase 2 scenario weighted
+  # equally (D-026 criterion). Ties go to the first grid entry. Never an oracle.
+  scenarios: [e0_base, e1_drift, e1_vol, e1_jump, e1_crash, e1_drift_random, e2a_regime, e2b_regime]
+  n_paths: {val: 500}
+
+final:
+  training_seeds: [0, 1, 2, 3, 4]   # independent runs of the selected candidate (D-054)
+
+# Training distribution: every scenario type, parameters drawn per episode (D-051).
+# No shock type is held out (Ishan, 2026-10-23). Every test scenario lies inside it.
+training_distribution:
+  family_weights: {e0: 1, drift: 1, vol: 1, jump: 1, crash: 1, precursor: 1, regime: 1}
+  base_mu: [-0.10, 0.20]
+  base_sigma: [0.10, 0.40]
+  tau: [63, 441]                    # shock step, uniform integer, inclusive
+  drift_new_mu: [-0.40, 0.20]
+  vol_new_sigma: [0.10, 0.50]
+  jump_value: [-0.15, -0.05]        # simple return
+  crash_sigma: [0.25, 0.50]
+  precursor:
+    crash_tau: [126, 441]
+    lead_in: [21, 84]               # ramp length before the crash
+    kinds: [none, drift_ramp, vol_ramp]
+    drift_ramp_end: [-0.50, 0.00]
+    vol_ramp_rise: [0.00, 0.15]     # sigma_end = base sigma + this
+  regime:
+    mu_bull: [0.04, 0.15]
+    mu_bear: [-0.20, 0.02]
+    sigma_bull: [0.10, 0.25]
+    sigma_bear_ratio: [1.0, 2.2]    # sigma_bear = sigma_bull * ratio, capped at 0.45
+    duration_bull: [126, 504]
+    duration_bear: [32, 126]
+
+# Learnability gate on dev seeds (D-055): train on E0 at its fixed parameters
+# with the selected-in-advance gate candidate; the deterministic policy must recover
+# the oracle allocation. Phase 4 stops if it fails.
+gate:
+  scenario: e0_base
+  candidate: {window: 63, learning_rate: 3.0e-4}
+  seed: 200
+  n_paths: 500
+  from_step: 63
+  max_policy_error: 0.20            # mean |pi - pi*| over t >= from_step
+  max_mean_gap: 0.10                # |mean pi - pi*| over the same cells
+
+# Diagnostic only (D-057): one run trained on the eleven test scenarios at their exact
+# parameters (train seeds), to measure how much any gain comes from a learned prior.
+narrow:
+  seed: 300
+  scenarios: [e0_base, e1_drift, e1_vol, e1_jump, e1_crash, e1_drift_random, e2a_regime, e2b_regime,
+              e1p_ctrl, e1p_drift, e1p_vol]
+
+evaluation:
+  n_paths: {test: 2000}
+  scenarios: [e0_base, e1_drift, e1_vol, e1_jump, e1_crash, e1_drift_random, e2a_regime, e2b_regime,
+              e1p_ctrl, e1p_drift, e1p_vol]
+  timing_check:                     # D-056: no local dip in allocation at the test shock times
+    scenario: e0_base
+    taus: [252, 315]
+    inner: 5                        # [tau - 5, tau + 5)
+    outer: [10, 40]                 # [tau - 40, tau - 10) and [tau + 10, tau + 40)
+    max_abs_dip: 0.02
+  bound_tol: 1.0e-6                 # allocation counts as "at a bound" within this
+  # Practical effect sizes (D-058): a difference counts as "better" in the headline only
+  # if its CI excludes 0 AND the point estimate beats the baseline by at least this much.
+  min_effect:
+    policy_error_steady: 0.02       # allocation units per step
+    cde_post: 2.52                  # = 0.02 per step over the 126-step window
+    regret_expected: 0.001          # log wealth over the run
+    regret_expected_matched: 0.001
+    regret_post_expected: 0.001
+    cvar_crash: 0.005               # loss, share of wealth

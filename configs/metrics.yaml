@@ -1,0 +1,34 @@
+# Metric parameters. Fixed on 2026-10-20 before any agent results exist (DECISIONS.md D-009).
+# Kept separate from the market configs so Phase 0 config hashes do not change;
+# its own hash is stored with every evaluation.
+#
+# Time is in decision steps (1 step = 1 trading day). Windows are offsets from the
+# shock step tau and are half-open: [start, end).
+name: metrics_v1
+
+policy:
+  zero_tol: 1.0e-12          # |error| at or below this counts as exactly zero
+
+post_shock:
+  horizon: 126               # [tau, tau+126): max deviation, CDE and post-shock regret (~6 months)
+
+latency:
+  epsilon: 0.10              # recovered when |pi - pi*| <= epsilon ...
+  k: 10                      # ... for k consecutive steps (two trading weeks)
+
+recovery:
+  early: [0, 21]             # first month after the shock
+  late: [105, 126]           # sixth month after the shock
+
+risk:
+  cvar_alpha: 0.95           # CVaR95: mean loss in the worst 5% of paths
+  min_tail_obs: 10           # flag CVaR as unstable when n * (1 - alpha) < this
+  crash_window: [0, 21]      # crash-window return for CVaR, offsets from tau
+
+early_warning:
+  horizon: 21                # h: label window length in steps
+
+bootstrap:
+  n_boot: 2000
+  ci: 0.95
+  seed: 20261021             # separate from the market master seed

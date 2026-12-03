@@ -1,0 +1,5 @@
+extends: _base.yaml
+name: e1_drift
+environment: E1
+shocks:
+  - {type: drift, value: -0.10, tau: 252}   # mu: 0.08 -> -0.10 from step 252 on

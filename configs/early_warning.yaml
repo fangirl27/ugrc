@@ -1,0 +1,48 @@
+# Phase 3 early-warning analysis (H3). Fixed on 2026-10-22 before any Phase 3
+# result existed (DECISIONS.md D-039 to D-042). The disagreement signal is defined
+# here once and is not tuned (Project instructions). Label horizon h = 21 comes from
+# configs/metrics.yaml (D-009).
+name: early_warning_v1
+
+signals:
+  # Primary signal: population std of the executed allocations of the data-driven
+  # agents. The fixed mix is left out because its allocation never responds to the
+  # market (D-039). The all-agent version is a pre-declared secondary.
+  disagreement: {agents: [rolling_merton, hmm_online], kind: std}
+  disagreement_all: {agents: [fixed_mix, rolling_merton, hmm_online], kind: std}
+  # D_t * sigma_hat_t^2: allocation spread mapped back to a spread in implied
+  # excess drift, since Merton allocations scale with 1 / sigma^2.
+  disagreement_volnorm: {vol_window: 21}
+  rolling_vol: {window: 21}                       # annualised std of the last 21 log returns
+  cusum_mean: {ref_window: 189, min_ref: 21, k: 0.5}   # one-sided, downward shift in the mean
+  cusum_var: {ref_window: 189, min_ref: 21, k: 0.5}    # one-sided, upward shift in the variance
+  hmm_p_bear: {}                                  # online HMM agent's filtered P(low-drift state)
+
+evaluation:
+  start: burn_in          # cells with t < B are never scored (B = 189, D-029)
+  # Alarm threshold per signal: the (1 - rate) quantile of that signal over all
+  # negative detection-mode cells of the val split, pooled over the eight Phase 2
+  # scenarios. One threshold per signal, the same in every scenario.
+  false_alarm_rate: 0.003968253968253968          # = 1/252, one negative cell per year
+  # Detection labels (D-071 to D-073, 2026-12-02). A change at tau is first observable
+  # at step tau + lag (r_tau is seen at tau + 1): positives [tau + lag, tau + lag + h).
+  # E2: the event is the first regime switch at or after B (not the first switch overall).
+  # AUROC negatives are time-matched: for E1 scenarios the same (path, t) cells of the
+  # shock-free control below (same Z draws); for E2, cells at the same t on other paths.
+  detection_lag: 1
+  detection_control: e0_base
+  phase2_scenarios: [e0_base, e1_drift, e1_vol, e1_jump, e1_crash, e1_drift_random, e2a_regime, e2b_regime]
+
+logistic:
+  # Fitted on train seeds (detection labels, t >= B, pooled over the eight Phase 2
+  # scenarios), scored once on test seeds. Predictors are standardised on train.
+  ridge: 1.0e-6
+  baseline: [log_rolling_vol, cusum_mean, cusum_var]
+  baseline_plus_hmm: [log_rolling_vol, cusum_mean, cusum_var, hmm_p_bear]
+  added: [disagreement, disagreement_volnorm]
+
+precursor:
+  control: e1p_ctrl
+  scenarios: [e1p_drift, e1p_vol]
+  window: [252, 315]      # the lead-in, half-open; positives = lead-in cells, negatives =
+                          # the same (path, t) cells of the control scenario

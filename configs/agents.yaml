@@ -1,0 +1,35 @@
+# Phase 2 agents, tuning and evaluation protocol. Fixed on 2026-10-21 before any
+# agent results existed (DECISIONS.md D-022 to D-026). Its hash is stored with
+# every Phase 2 evaluation. Time is in decision steps (1 step = 1 trading day).
+name: agents_v1
+
+warmup_pi: 0.5            # allocation held by every agent before it has enough data
+
+# Equal tuning budget: every tunable agent gets the same six candidate values.
+fixed_mix:
+  grid: [0.25, 0.50, 0.75, 1.00, 1.25, 1.50]       # constant allocation c
+rolling_merton:
+  grid: [21, 42, 63, 126, 189, 252]                # estimation window W (returns)
+hmm_online:
+  grid: [21, 42, 63, 126, 189, 252]                # warm-up: first fit after W returns
+  refit_every: 21         # re-fit by Baum-Welch on all returns so far, monthly
+  n_iter: 20              # EM iterations per re-fit (per start), stop early below tol
+  tol: 1.0e-8             # EM objective improvement threshold
+  init_switch: 0.02       # switch probability of the two fixed EM starts
+  kappa: 1.0              # pseudo-count added to each expected transition count
+  var_floor_frac: 0.1     # state variance floor, as a share of the path's sample variance
+  p0: [0.5, 0.5]          # agent's prior on the first state (it does not know the start)
+hmm_true: {}              # true-parameter filter agent (E2 only): nothing to tune
+
+tuning:
+  # Selection: mean terminal log wealth on train seeds, every scenario weighted
+  # equally; never uses the oracle. Val seeds re-rank the grid as a check only.
+  scenarios: [e0_base, e1_drift, e1_vol, e1_jump, e1_crash, e1_drift_random, e2a_regime, e2b_regime]
+  n_paths: {train: 500, val: 500}
+
+evaluation:
+  n_paths: {test: 2000}
+  # Common burn-in B: the largest warm-up among the selected agents. Steady-state
+  # policy error uses steps t >= B, and post-shock (H1) metrics use only paths with
+  # tau >= B, so no agent is scored while still in warm-up. Same B for every agent.
+  burn_in: max_selected_warmup

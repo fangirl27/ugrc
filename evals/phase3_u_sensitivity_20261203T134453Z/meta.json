@@ -1,0 +1,15 @@
+{
+  "no_data_u": [
+    0.0,
+    0.375,
+    0.75
+  ],
+  "split": "dev",
+  "n_paths": 500,
+  "phase3_selection": {
+    "inverse_uncertainty": 0.25,
+    "exp_weights": 1.0,
+    "disagreement_gated": 0.025
+  },
+  "seconds": 235.5
+}

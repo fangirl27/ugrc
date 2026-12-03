@@ -1,0 +1,38 @@
+# Phase 3 allocators. Fixed on 2026-10-22 before any Phase 3 result existed
+# (DECISIONS.md D-034 to D-037). Its hash is stored with every Phase 3 evaluation.
+# Time is in decision steps (1 step = 1 trading day).
+name: allocator_v1
+
+# The agents the allocator combines: the Phase 2 selection, unchanged (D-029).
+# hmm_true is NOT in the population. It is the information-matched oracle under
+# another name, so it only appears in the full-information checkpoint (D-038).
+population: [fixed_mix, rolling_merton, hmm_online]
+
+uncertainty:
+  floor: 0.01             # u_i is floored here before any inverse is taken (allocation units)
+
+equal_weight: {}          # nothing to tune
+
+# Equal tuning budget: six candidates per tunable allocator, as for the agents (D-026).
+inverse_uncertainty:
+  grid: [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]          # kappa in w_i ~ u_i^(-kappa)
+exp_weights:
+  grid: [1.0, 3.0, 10.0, 30.0, 100.0, 300.0]     # eta on discounted realised log growth
+  half_life: 63                                  # steps; fixed, not tuned
+disagreement_gated:
+  # c in pi = pi_EW * clip(1 - D_t / c, 0, 1). Widened downward on 2026-12-02 (D-076):
+  # the first tuning picked c = 0.1, the smallest value of [0.1, 0.2, 0.3, 0.5, 0.75, 1.5].
+  grid: [0.025, 0.05, 0.1, 0.2, 0.5, 1.5]
+
+tuning:
+  # Same protocol as the agents: mean terminal log wealth on train seeds, every
+  # Phase 2 scenario weighted equally, never an oracle. Ties go to the first grid
+  # value. Val seeds re-rank as a check only. The precursor scenarios are never
+  # used for tuning.
+  scenarios: [e0_base, e1_drift, e1_vol, e1_jump, e1_crash, e1_drift_random, e2a_regime, e2b_regime]
+  n_paths: {train: 500, val: 500}
+
+evaluation:
+  n_paths: {test: 2000, dev: 2000}
+  scenarios: [e0_base, e1_drift, e1_vol, e1_jump, e1_crash, e1_drift_random, e2a_regime, e2b_regime,
+              e1p_ctrl, e1p_drift, e1p_vol]

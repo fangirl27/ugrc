@@ -1,0 +1,5 @@
+extends: _base.yaml
+name: e1_vol
+environment: E1
+shocks:
+  - {type: vol, value: 0.40, tau: 252}      # sigma: 0.20 -> 0.40 from step 252 on

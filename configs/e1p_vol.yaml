@@ -1,0 +1,11 @@
+# Precursor family, volatility ramp (D-033). The control for the drift lead-in:
+# a 63-step rise in sigma before the e1p_ctrl crash, drift unchanged. Rolling
+# volatility should detect this; if disagreement also rises it may only be tracking
+# volatility. Fixed 2026-10-22, before any Phase 3 result.
+extends: _base.yaml
+name: e1p_vol
+environment: E1
+shocks:
+  - {type: jump, value: -0.10, tau: 315}                  # crash time = shock index 0
+  - {type: vol_ramp, value: 0.30, tau: 252, length: 63}   # sigma 0.20 -> 0.30, linear over [252, 315)
+  - {type: vol, value: 0.40, tau: 315}                    # post-crash state identical to e1p_ctrl

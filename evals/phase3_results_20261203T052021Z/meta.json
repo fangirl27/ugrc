@@ -1,0 +1,162 @@
+{
+  "results_id": "phase3_results_20261203T052021Z",
+  "created_utc": "20261203T052021Z",
+  "allocator_config": {
+    "name": "allocator_v1",
+    "population": [
+      "fixed_mix",
+      "rolling_merton",
+      "hmm_online"
+    ],
+    "u_floor": 0.01,
+    "iu_grid": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0,
+      8.0
+    ],
+    "exp_grid": [
+      1.0,
+      3.0,
+      10.0,
+      30.0,
+      100.0,
+      300.0
+    ],
+    "exp_half_life": 63.0,
+    "gate_grid": [
+      0.025,
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1.5
+    ],
+    "tuning_scenarios": [
+      "e0_base",
+      "e1_drift",
+      "e1_vol",
+      "e1_jump",
+      "e1_crash",
+      "e1_drift_random",
+      "e2a_regime",
+      "e2b_regime"
+    ],
+    "n_train": 500,
+    "n_val": 500,
+    "n_test": 2000,
+    "n_dev": 2000,
+    "eval_scenarios": [
+      "e0_base",
+      "e1_drift",
+      "e1_vol",
+      "e1_jump",
+      "e1_crash",
+      "e1_drift_random",
+      "e2a_regime",
+      "e2b_regime",
+      "e1p_ctrl",
+      "e1p_drift",
+      "e1p_vol"
+    ]
+  },
+  "allocator_config_hash": "4e4d8b04ae8e10c0af0404924c0b801aadb3c09b2bcd43f437eda3f49b41ffc8",
+  "early_warning_config": {
+    "name": "early_warning_v1",
+    "disagreement_agents": [
+      "rolling_merton",
+      "hmm_online"
+    ],
+    "disagreement_all_agents": [
+      "fixed_mix",
+      "rolling_merton",
+      "hmm_online"
+    ],
+    "vol_window": 21,
+    "volnorm_window": 21,
+    "cusum_ref_window": 189,
+    "cusum_min_ref": 21,
+    "cusum_k": 0.5,
+    "false_alarm_rate": 0.003968253968253968,
+    "phase2_scenarios": [
+      "e0_base",
+      "e1_drift",
+      "e1_vol",
+      "e1_jump",
+      "e1_crash",
+      "e1_drift_random",
+      "e2a_regime",
+      "e2b_regime"
+    ],
+    "detection_lag": 1,
+    "detection_control": "e0_base",
+    "ridge": 1e-06,
+    "baseline": [
+      "log_rolling_vol",
+      "cusum_mean",
+      "cusum_var"
+    ],
+    "baseline_plus_hmm": [
+      "log_rolling_vol",
+      "cusum_mean",
+      "cusum_var",
+      "hmm_p_bear"
+    ],
+    "added": [
+      "disagreement",
+      "disagreement_volnorm"
+    ],
+    "precursor_control": "e1p_ctrl",
+    "precursor_scenarios": [
+      "e1p_drift",
+      "e1p_vol"
+    ],
+    "precursor_window": [
+      252,
+      315
+    ]
+  },
+  "early_warning_config_hash": "d4da95909b0b2fe891be60bc3fb44d37bd413aade45910db23ec853f53ead835",
+  "phase3_selection": {
+    "inverse_uncertainty": 0.25,
+    "exp_weights": 1.0,
+    "disagreement_gated": 0.025
+  },
+  "phase2_selection": {
+    "fixed_mix": 0.25,
+    "rolling_merton": 189.0,
+    "hmm_online": 189.0
+  },
+  "burn_in": 189,
+  "calibration_run": "phase3_ewcal_20261203T050022Z_d4da95909b",
+  "h2_best_agent_ex_ante": "fixed_mix",
+  "scenario_config_hashes": {
+    "e0_base": "2c279dc2a7c48cf763162ae2af9a6a43897a9ee22acd75740ab1a3307a443547",
+    "e1_drift": "61ffb5bbac9c0bdaabaad1e7df6629410b0240bd48a0299a6c0a0d03fec214c1",
+    "e1_vol": "0a92dba1dfc7189f6fc284a09be7b8a2bc170af9a58bbe38ffb5cb39ae1a01c8",
+    "e1_jump": "7c03e27209a0590bbd8de5fb7e33db771f4f49b2570d525446d89351a28e1e4d",
+    "e1_crash": "97f87962abccc27d6b7cc47719a78e1a828d58ab12b08717d1e39bcca3e2bedc",
+    "e1_drift_random": "3226aa501b2f282fc4b7cd948cab0923fde47d5a4c1d02964503c3e17f300620",
+    "e2a_regime": "4ef3c8b44b57c03eff19b28acd1e8a8269e9e1b3d25592c0342807e38784caec",
+    "e2b_regime": "7f3ae0c31d7c347db958da58892e836d5b3929da83a88a86faba2a3669ca6a5e",
+    "e1p_ctrl": "0f27293a9136ce9b93b13217c5e4787e0f1910bb08f3841b077994f439041580",
+    "e1p_drift": "414ff1b6d779d1c1b9e3842eb64eb645503096e317ca6ab323d3a434549d65f0",
+    "e1p_vol": "d6c35059160f01c89fb4a7b58c084249d917d7aa98eab0200491a5850dcfdee3"
+  },
+  "metrics_config_hash": "bd00a7a6c30ad8dfc73ec50246411747a919073aceea35287a8858128faf5efa",
+  "git": {
+    "commit": null,
+    "dirty": null
+  },
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "1.26.4",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "bench": "0.1.0"
+  },
+  "seconds": 10237.7
+}
