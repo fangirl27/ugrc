@@ -1,0 +1,55 @@
+{
+  "split": "test2",
+  "n_paths": 2000,
+  "full": true,
+  "code": {
+    "commit": "96355fccb43eca2d4826ed3bf2f72e1b789e7fb8",
+    "clean": true,
+    "trees": {
+      "src": "6d118075933a5e0f26414efb0e5d609bd8750be1",
+      "configs": "551262a322f2f4531500d8acb3ee545f8b1c0a54",
+      "scripts": "4ec82c3dbab9809bc49caacc581b9c13e3b9a082"
+    }
+  },
+  "created_utc": "20261204T003204Z",
+  "selection": {
+    "agents": {
+      "vol_target": 0.05,
+      "trend": 189.0,
+      "bocpd": 42.0
+    },
+    "allocators": {
+      "P1": {
+        "inverse_uncertainty": 0.25,
+        "exp_weights": 1.0,
+        "disagreement_gated": 0.025
+      },
+      "P2": {
+        "inverse_uncertainty": 0.25,
+        "exp_weights": 1.0,
+        "disagreement_gated": 0.5
+      },
+      "P3": {
+        "inverse_uncertainty": 0.25,
+        "exp_weights": 1.0,
+        "disagreement_gated": 0.025
+      }
+    },
+    "comparator": {
+      "P1": "fixed_mix",
+      "P2": "vol_target",
+      "P3": "fixed_mix"
+    }
+  },
+  "agents_diverse_config_hash": "af6757c94db33a3da2a4ad6eb3f10c46bc103740f0bf789095387c51772d159f",
+  "metrics_config_hash": "bd00a7a6c30ad8dfc73ec50246411747a919073aceea35287a8858128faf5efa",
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "1.26.4",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "bench": "0.1.0"
+  },
+  "seconds": 3204.9
+}

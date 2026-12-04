@@ -1053,3 +1053,15 @@ were used only with placeholder settings, to test the code.
   supported, diversity not shown to help. No agent, grid, signal, criterion or pipeline code was changed after it.
 - Added after it: scripts/report_diverse.py, which only reads saved results and recomputes the verdicts
   independently. It was written on the dev results and is used unchanged for test2.
+
+**D-084 (2026-12-04) test2 was run once and finished (commit 96355fc, clean). The diverse-agent follow-up is closed.**
+Results: evals/diverse_test2_20261204T003204Z, report docs/VALIDATION_DIVERSE.md. No restart was needed, and every
+pass/fail part equals the dev run's.
+- **H2: not supported.** IU beats the comparator (vol_target) on policy error in both E2 scenarios, but has higher crash
+  CVaR and does not beat equal weighting by the minimum effect. The gate lowers crash CVaR by holding about 14% in
+  the risky asset, and has higher policy error than both.
+- **H3: not supported.** Adding D_t of P2 to the five-signal baseline changes AUROC by −0.00027 (e2a) and +0.00001
+  (e2b). Its early-warning AUROC is 0.480, below all three baselines.
+- **Diversity: not shown to help.** Against P3, the policy error of equal weighting is 0.071 lower in e2a and 0.054
+  higher in e2b. No detection gain. Crash CVaR is lower in both, which is reported but was not a registered criterion.
+- The scope is these agents, one simulated asset and these scenarios. LLM populations (H4) are not tested here.
