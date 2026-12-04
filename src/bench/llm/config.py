@@ -186,8 +186,10 @@ def validate(cfg: Phase5Config) -> None:
         raise ValueError("scenarios must be a non-empty list without repeats")
     if e.pilot.split in TEST_SPLITS:
         raise ValueError("the pilot must not use a test split")
-    if e.final.split != "test":
-        raise ValueError("final results come from the test split")
+    if e.final.split != "test3":
+        raise ValueError("final results come from the test3 split (D-086)")
+    if not 20 <= e.final.n_paths <= 40:
+        raise ValueError("the final run uses 20 to 40 paths (D-086)")
     if min(e.pilot.n_paths, e.final.n_paths) < 2 or e.repeat_paths < 1 or e.repeat_paths > e.final.n_paths:
         raise ValueError("need at least two paths per run and 1 <= repeat_paths <= final n_paths")
 

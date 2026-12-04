@@ -1,5 +1,8 @@
 # Phase 5 handoff: what it is, what exists, what is left
 
+> **Partly superseded by D-086 (2026-12-04)** in `DECISIONS.md`: scenarios, seeds (`test3`), H4 criteria and order of
+> work changed, and `scripts/run_phase5.py` now exists. The code description below still holds.
+
 Written 2026-11-27 for another Claude (or person) picking this up cold. Read this file first, then
 `docs/PHASE5_INFRA.md`, then `DECISIONS.md` entries D-062 to D-067, then the code in
 `src/bench/llm/`. Everything here describes the repository as of commit `3b8f617` (end of Phase 4)

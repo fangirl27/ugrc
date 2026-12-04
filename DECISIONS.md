@@ -1076,3 +1076,143 @@ pass/fail part equals the dev run's.
   the hashes are unchanged.
 - Open, to be settled before any LLM call: whether the final Phase 5 run uses the test split, which Phase 3 has
   used more than once, or fresh seeds.
+
+**D-086 (2026-12-04) The H4 experiment with LLM agents. Written before any LLM call.**
+Approved by Rajavi on 2026-12-04, with the exploratory second mixed group (Mixed-2). Amends D-062 (scope, seeds), D-063
+(how requests are answered) and D-066 (H4 criteria, uncertainty). Everything else in D-062 to D-067 stands.
+Section numbers below are those of this entry.
+
+**1. Question**
+
+The proposal states H4 as: populations whose agents share one LLM backbone show **lower disagreement** and a
+**smaller ensemble benefit** than populations of architecturally distinct agents.
+
+D-066 added a detection criterion (ΔAUROC ≥ 0.01). That is not in the proposal, and section 6 shows it cannot be
+tested at an affordable size. It becomes exploratory. H2 and H3 are closed (D-084) and are not reopened.
+
+**2. Populations (Same and Mixed unchanged from D-066)**
+
+| Name | Members |
+|---|---|
+| Same | LLM agent, LLM agent without tools, hybrid agent |
+| Mixed | LLM agent, rolling Merton (W = 189), online HMM (warm-up 189) |
+
+Both have three members and share the LLM agent. Rolling Merton and the HMM keep their frozen Phase 2 settings.
+
+**Second mixed group (exploratory).** Mixed-2 = {LLM agent, `trend` (L = 189), `bocpd` (H = 42)}, with the settings frozen in
+D-083. Rolling Merton and the HMM both estimate drift from past returns, so Mixed-2 shows whether the H4 result depends
+on which classical agents are used. It has three members, like the others, and needs no extra LLM calls. It gets the
+same measures, comparison with Same and schedule control, but never decides the verdict. `vol_target` is left out
+because its tuned version is close to the fixed mix.
+
+**Schedule control.** The LLM agents decide every 21 days, rolling Merton and the HMM every day. Part of any extra
+disagreement in Mixed could come from that alone. So everything is computed twice: with the two classical agents
+deciding daily, and with their decisions held on the LLM's 21-day schedule. A result counts only if it holds in both.
+
+**3. Scenarios, seeds and size**
+
+- **Scenarios:** e2a_regime and e2b_regime. The other four scenarios of D-062, and the no-memory and no-uncertainty
+  ablations, are dropped from the registered experiment. They may be added later as exploratory work.
+- **Seeds:** a new split `test3` (key 5), used once, with the same guard as `test2`. Phase 3 has used `test` more
+  than once. Keys 0 to 4 do not change, so no existing path moves. The pilot uses `dev`.
+- **Size:** 40 paths per scenario. It may be reduced, to no fewer than 20, only because of the number of calls the
+  pilot needed, and never because of the pilot's H4 numbers. The final size is logged before `test3` is used.
+- **Repeats:** 10 paths of the LLM agent re-asked once on `dev`, to measure run-to-run spread. This replaces the
+  two replicates of D-062.
+
+**4. Measures**
+
+All over steps t ≥ B = 189, averaged within a path and then over paths.
+
+- **Disagreement D:** the population std of the three members' executed allocations.
+- **Ensemble benefit:** the mean of the members' absolute policy errors, minus the absolute policy error of their
+  equal-weighted average. It is never negative. The reference is the information-matched oracle.
+
+Absolute error is used on purpose. With squared error the benefit equals D² exactly, whatever the agents do, so it
+would only repeat the first measure. With absolute error it depends on members erring on opposite sides of the optimum.
+The two measures are still related, and the write-up says so.
+
+**Why the benefit is judged in e2a only.** In e2b the optimal allocation is usually above what the agents hold, so
+they err on the same side and averaging cancels almost nothing. With stand-in agents the benefit there was about
+0.007 for every population, below the minimum effect of 0.02. A rule requiring it in e2b could never pass.
+
+**Uncertainty (open item of D-066).** LLM agents report no uncertainty, so by D-075 each gets u = 0.75. In Same
+all three members would be equal, and inverse-uncertainty weighting would reduce to equal weighting. H4 therefore uses
+equal weighting only.
+
+**5. Pass rules**
+
+Each comparison is Mixed minus Same on the same paths, with a paired bootstrap over paths (2000 replicates, 95%).
+A part **passes** if the difference is at least 0.02 and the interval is above 0, under both schedules.
+
+| Part | Scenarios that must pass |
+|---|---|
+| A. Mixed disagrees more | e2a **and** e2b |
+| B. Mixed gains more from averaging | e2a |
+
+- **Supported:** A and B pass. **Partly supported:** exactly one passes.
+- If neither passes, the verdict is **not supported** when, for both parts, some required interval lies entirely
+  below 0.02 (a difference that matters is ruled out). Otherwise it is **inconclusive**.
+
+The minimum of 0.02 is D-066's value for policy error. D is in the same units (allocation), so it gets the same value.
+
+**Reported, never used for a verdict:** every comparison of Mixed-2 with Same, benefit in e2b, the policy error of equal weighting, each agent's policy error
+and exposure, share of steps at a bound, correlations between agents' errors, detection AUROC of D, run-to-run
+spread, and all failure rates.
+
+**6. What this size can and cannot show**
+
+Measured on 800 dev paths with classical stand-ins for the LLM agents. Real LLM agents may be noisier or calmer.
+Approximate 95% half-width of the difference Mixed minus Same (range over the two schedules; detection was measured with the daily schedule only):
+
+| Quantity | 40 paths | 100 paths |
+|---|---|---|
+| Disagreement, e2a | 0.028 to 0.031 | 0.020 to 0.022 |
+| Disagreement, e2b | 0.028 to 0.033 | 0.020 to 0.022 |
+| Ensemble benefit, e2a | 0.025 to 0.028 | 0.020 to 0.021 |
+| Detection AUROC, e2a | 0.096 | 0.051 |
+| Detection AUROC, e2b | 0.071 | 0.038 |
+
+So 40 paths can show differences of roughly 0.03 or more, and smaller true differences will probably end as
+"inconclusive". Detection would need an effect several times larger than the 0.01 that D-066 asked for.
+
+**7. Answering the requests**
+
+- **Each request is answered in a fresh context** that sees only that request: its system prompt and messages. One
+  sub-agent may not answer several requests, because it would then see other paths, other agents or later days.
+- Answerers have no access to the repository, the traces or the market data. With sub-agents this is an instruction and
+  not a technical barrier (D-063).
+- One model for the whole experiment, with its name recorded. If it changes midway, the experiment starts again.
+- An API with a pinned model version is preferred if access becomes available. The choice is made before the pilot.
+
+**8. Number of calls**
+
+Each path has 23 decisions. A decision takes 2 to 4 calls with tools (LLM, hybrid) and 1 to 2 without.
+
+| Stage | Calls |
+|---|---|
+| Pilot 1: LLM agent, e2b, 5 dev paths | 230 to 460 |
+| Pilot 2: all three agents, both scenarios, 5 dev paths (includes pilot 1) | 1,150 to 2,300 |
+| Repeats: LLM agent, e2b, 10 dev paths (5 already in the pilot), asked twice | 690 to 1,380 |
+| Final: all three agents, both scenarios, 40 paths | 9,200 to 18,400 |
+| Final at the 20-path minimum | 4,600 to 9,200 |
+
+**9. Order of work**
+
+1. Add `test3` and its guard, the verdict rules as code, and `scripts/run_phase5.py`. Test all of it with the mock model.
+2. Pilot 1. Go on only if at most 5% of decisions fall back to the previous allocation. Otherwise fix the prompt once under
+   D-067 (new version, reason logged) and repeat. A second failure stops the experiment and is reported.
+3. Pilot 2 and the repeats. Log the call count and the final number of paths.
+4. Commit everything, then run `test3` once. An interrupted run continues from the cache with unchanged code.
+5. Report the result whatever it is.
+
+After step 3 only bug fixes are allowed, each logged. Pilot results never change a population, measure or pass rule.
+
+**10. Limits known in advance**
+
+- One backbone. The result is about this LLM, not LLMs in general.
+- The same-backbone members differ in tools and output format, which adds some diversity. A population of identical
+  agents would probably disagree less.
+- Mixed shares one member with Same, and its other two members are classical estimators, not other LLMs.
+- Temperature and model version cannot be fixed with sub-agents; the repeats measure the spread.
+- One simulated asset, two regime-switching scenarios with the same switch times.

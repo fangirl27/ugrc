@@ -83,7 +83,7 @@ def test_selection_takes_the_first_of_tied_values_and_only_members():
 
 
 def test_scripts_refuse_test_splits():
-    for split in ("test", "test2"):
+    for split in ("test", "test2", "test3"):
         with pytest.raises(ValueError, match="never"):
             script("tune_diverse").agent_job(("e0_base", split, 2))
         with pytest.raises(ValueError, match="never"):

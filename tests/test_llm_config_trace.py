@@ -35,7 +35,7 @@ def test_default_config_loads_and_is_consistent_with_earlier_phases():
     assert P5.agent.warmup_pi == agents.warmup_pi                   # same warm-up allocation as every Phase 2 agent
     for s in P5.experiment.scenarios:
         load_config(ROOT / "configs" / f"{s}.yaml")
-    assert P5.experiment.pilot.split != "test" and P5.experiment.final.split == "test"
+    assert P5.experiment.pilot.split == "dev" and P5.experiment.final.split == "test3"      # D-086
     assert P5.agent.first_decision % P5.agent.decision_interval == 0
     assert dict(P5.experiment.min_effect)["auroc"] == 0.01          # D-066
 
@@ -46,7 +46,7 @@ def test_round_trip_through_to_dict_keeps_the_hash():
 
 
 def test_agent_hash_covers_prompt_settings_only():
-    exp = replace(P5.experiment, final=replace(P5.experiment.final, n_paths=50), repeat_paths=5)
+    exp = replace(P5.experiment, final=replace(P5.experiment.final, n_paths=30), repeat_paths=5)
     other = replace(P5, experiment=exp)
     assert other.hash != P5.hash and other.agent_hash == P5.agent_hash       # run size never invalidates the cache
     llm = replace(P5, llm=replace(P5.llm, model_version="other"))
@@ -65,7 +65,9 @@ def test_agent_hash_covers_prompt_settings_only():
     ("llm__backend", "openai"), ("llm__temperature", -0.1),
     ("experiment__scenarios", []), ("experiment__scenarios", ["e0_base", "e0_base"]),
     ("experiment__pilot", {"split": "test", "n_paths": 5}), ("experiment__pilot", {"split": "test2", "n_paths": 5}),
-    ("experiment__final", {"split": "val", "n_paths": 40}),
+    ("experiment__pilot", {"split": "test3", "n_paths": 5}),
+    ("experiment__final", {"split": "val", "n_paths": 40}), ("experiment__final", {"split": "test", "n_paths": 40}),
+    ("experiment__final", {"split": "test3", "n_paths": 19}), ("experiment__final", {"split": "test3", "n_paths": 41}),
     ("experiment__pilot", {"split": "dev", "n_paths": 1}), ("experiment__repeat_paths", 41),
 ])
 def test_invalid_settings_are_rejected(path, value):

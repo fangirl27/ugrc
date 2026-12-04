@@ -18,6 +18,7 @@ evals/*
 !evals/phase3_u_sensitivity_*/
 !evals/diverse_dev_*/
 !evals/diverse_test2_*/
+!evals/phase5_*/
 
 # Phase 5 file exchange (llm_cache/ is kept in git)
 llm_exchange/

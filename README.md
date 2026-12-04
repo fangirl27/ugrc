@@ -11,10 +11,10 @@ agents. Phase 5 (LLM agents, H4) is built and tested, but no model has been call
 | Phase 3: allocators (H2), disagreement (H3) | H2 mostly unsupported, H3 not supported | `docs/VALIDATION_PHASE3.md` |
 | Diverse agents, run once on fresh seeds (D-081 to D-084) | H2 not supported, H3 not supported, diversity not shown to help | `docs/VALIDATION_DIVERSE.md` |
 | Phase 4: RL agents (PPO, SAC) | both failed the pre-registered learnability gate; not used | `DECISIONS.md`, D-048 to D-061 |
-| Phase 5: LLM agents (H4) | next: the runner and the dev pilot | `docs/PHASE5_HANDOFF.md` |
+| Phase 5: LLM agents (H4) | protocol fixed (D-086), runner built; next: the first pilot | `DECISIONS.md`, D-086 |
 
 The LLM agent, tools, strict validator, write-once cache, trace logger and file-exchange backend are in
-`src/bench/llm/`; `configs/phase5.yaml` fixes the protocol (D-062 to D-067).
+`src/bench/llm/`; `configs/phase5.yaml` fixes the protocol (D-062 to D-067, amended by D-086).
 
 Phase 4 closed with a negative result. Neither PPO nor SAC passed the pre-registered
 learnability gate (recover the constant optimal allocation in E0), so no RL agent joins the agent set
@@ -86,6 +86,10 @@ python scripts/report_diverse.py --split test2       # docs/VALIDATION_DIVERSE.m
 python scripts/phase5_dryrun.py --scenario e2b_regime --n-paths 5 --policy merton   # mock model, checks the plumbing
 python scripts/phase5_exchange.py pending <exchange_dir>                            # requests waiting for an answer
 
+python scripts/run_phase5.py --stage pilot1 --mock                                  # any stage with a fake model
+python scripts/run_phase5.py --stage pilot1 --exchange <dir outside the repository> # one round; repeat until finished
+# then pilot2, repeats, and final (test3, once)
+
 # skip the slow Monte Carlo tests while iterating
 pytest -m "not slow"
 ```
@@ -123,6 +127,7 @@ src/bench/
   experiment.py     Phase 2 protocol: references, tuning, selection, evaluation
   ensemble/         Phase 3: agent observables (u, P(bear)), allocators, signals, AUROC bootstrap, logistic fit
   phase3.py         Phase 3 protocol: population, allocator candidates, selection, signals, labels
+  h4.py             H4 experiment: groups, measures, pass rules (D-086)
   diverse.py        diverse-agent follow-up: populations, signals, verdict rules, test2 guard
   rl/               Phase 4: training scenarios, observation, SB3 vector env, RL agent adapter, training runs
   phase4.py         Phase 4 protocol: gate, val selection, two-level bootstrap analysis

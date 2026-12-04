@@ -33,13 +33,15 @@ llm:
   temperature_controlled: false
 
 experiment:
-  scenarios: [e0_base, e1_crash, e2a_regime, e2b_regime, e1p_drift, e1p_vol]
+  # Amended by D-086 (2026-12-04), before any LLM call. The agent section is unchanged.
+  scenarios: [e2a_regime, e2b_regime]
   pilot: {split: dev, n_paths: 5}
-  final: {split: test, n_paths: 40}
-  repeat_paths: 10           # paths re-asked with replicate = 1 and 2 to measure run-to-run variability
+  final: {split: test3, n_paths: 40}     # may be cut to no fewer than 20, only because of the call count
+  repeat_paths: 10           # dev paths of the LLM agent re-asked once (replicate = 1) to measure run-to-run spread
   # Minimum effect sizes, fixed before any result (D-066).
   min_effect:
     auroc: 0.01
-    policy_error: 0.02
+    policy_error: 0.02       # also the minimum for the ensemble benefit
+    disagreement: 0.02
     regret: 0.001
     crash_cvar: 0.005

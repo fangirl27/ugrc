@@ -40,11 +40,11 @@ def bocpd(H=126.0, init=21, kappa0=1008.0, alpha0=11.0, recent=21):
 
 # ---------------------------------------------------------------- splits and config
 def test_test2_is_a_new_key_and_the_old_ones_are_unchanged():
-    assert SPLITS == {"train": 0, "val": 1, "test": 2, "dev": 3, "test2": 4}
-    assert TEST_SPLITS == {"test", "test2"}
+    assert SPLITS == {"train": 0, "val": 1, "test": 2, "dev": 3, "test2": 4, "test3": 5}
+    assert TEST_SPLITS == {"test", "test2", "test3"}
 
 
-@pytest.mark.parametrize("split", ["test", "test2"])
+@pytest.mark.parametrize("split", ["test", "test2", "test3"])
 def test_tuning_refuses_every_test_split(split):
     with pytest.raises(ValueError, match="never tune"):
         tuning_runs(load_agents_config(CONFIG_DIR / "agents.yaml"), cfg_of("e0_base"), split, 2)

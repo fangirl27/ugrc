@@ -1,5 +1,8 @@
 # Phase 5 infrastructure (steps 1 to 4), 2026-11-21
 
+> **Partly superseded by D-086 (2026-12-04)** in `DECISIONS.md`: scenarios, seeds (`test3`), H4 criteria and order of
+> work changed, and `scripts/run_phase5.py` now exists. The code description below still holds.
+
 Built on commit `3b8f617`. No model has been called. Decisions: D-062 to D-067 in `DECISIONS.md`.
 Protocol: `configs/phase5.yaml` (hash stored with every run). Code: `src/bench/llm/`.
 
