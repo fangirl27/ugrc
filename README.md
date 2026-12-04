@@ -3,13 +3,22 @@
 Ground-truth evaluation of heterogeneous financial agents under controlled market
 shocks. UGRC project, Ishan Burhade and Rajavi Gujarathi, IIT Madras.
 
-**Status: Phase 5 infrastructure built (D-062 to D-067), no model has been called yet.** The LLM agent,
-tools, strict validator, write-once cache, trace logger and file-exchange backend are in `src/bench/llm/`
-with tests; `configs/phase5.yaml` fixes the protocol. Next: the dev pilot (see `docs/PHASE5_INFRA.md`).
+**Status (2026-12-04).** Phases 0 to 4 are finished, and so is a pre-registered follow-up with more diverse
+agents. Phase 5 (LLM agents, H4) is built and tested, but no model has been called.
+
+| Part | Result | Report |
+|---|---|---|
+| Phase 3: allocators (H2), disagreement (H3) | H2 mostly unsupported, H3 not supported | `docs/VALIDATION_PHASE3.md` |
+| Diverse agents, run once on fresh seeds (D-081 to D-084) | H2 not supported, H3 not supported, diversity not shown to help | `docs/VALIDATION_DIVERSE.md` |
+| Phase 4: RL agents (PPO, SAC) | both failed the pre-registered learnability gate; not used | `DECISIONS.md`, D-048 to D-061 |
+| Phase 5: LLM agents (H4) | next: the runner and the dev pilot | `docs/PHASE5_HANDOFF.md` |
+
+The LLM agent, tools, strict validator, write-once cache, trace logger and file-exchange backend are in
+`src/bench/llm/`; `configs/phase5.yaml` fixes the protocol (D-062 to D-067).
 
 Phase 4 closed with a negative result. Neither PPO nor SAC passed the pre-registered
 learnability gate (recover the constant optimal allocation in E0), so no RL agent joins the agent set
-and no test seed was used by RL; see `docs/VALIDATION_PHASE4.md` and D-048 to D-061. Phase 3 complete
+and no test seed was used by RL; see D-048 to D-061. Phase 3 complete
 before that. GBM simulator (E0), scheduled shocks (E1),
 full-information oracle, write-once logging (Phase 0); metrics and evaluation module
 (Phase 1); hidden-regime environment (E2), information-matched oracle, and the
@@ -17,12 +26,14 @@ non-learning agents: fixed mix, rolling Merton, regime filter with true paramete
 and with online re-estimation (Phase 2); allocators, disagreement and early-warning
 signals, and the precursor scenario family (Phase 3). See `docs/VALIDATION.md`,
 `docs/VALIDATION_PHASE1.md`, `docs/VALIDATION_PHASE2.md` and `docs/VALIDATION_PHASE3.md` for the checkpoint
-numbers and `DECISIONS.md` for every modelling choice. Phase 4 (RL): `docs/VALIDATION_PHASE4.md`.
+numbers and `DECISIONS.md` for every modelling choice.
+`docs/VALIDATION.md`, `docs/VALIDATION_PHASE1.md` and `docs/VALIDATION_PHASE4.md` are not in this copy of the
+repository (D-085); the first two can be regenerated with the scripts below.
 
 ## Setup (Windows, VS Code)
 
 ```powershell
-cd E:\Documents\ugrc-bench
+cd <the folder you cloned into>
 python -m venv .venv
 .venv\Scripts\activate
 pip install -e ".[dev]"
@@ -32,6 +43,8 @@ pytest
 With Anaconda, `conda create -n ugrc python=3.11` and `conda activate ugrc` work
 in place of the venv lines. In VS Code, pick that interpreter
 (Ctrl+Shift+P → "Python: Select Interpreter") and the Testing tab will find the tests.
+
+Keep the install editable (`-e`): the code reads `configs/` from the repository folder.
 
 ## Usage
 
@@ -61,6 +74,13 @@ python scripts/report_phase3.py                      # docs/VALIDATION_PHASE3.md
 python scripts/tune_phase4.py --workers 2            # learnability gate, then selection (stopped at the gate)
 python scripts/diagnose_phase4_gate.py               # gate diagnostics on dev seeds -> docs/phase4_gate_*.json
 # train_phase4.py, run_phase4.py and report_phase4.py exist for a future attempt; they were not run (D-061)
+
+# Diverse-agent follow-up (D-081), in this order. Finished: these refuse to overwrite or rerun test2.
+python scripts/tune_diverse.py --workers 2           # -> configs/diverse_selection.yaml
+python scripts/calibrate_diverse.py --workers 2      # -> configs/diverse_calibration.yaml
+python scripts/run_diverse.py --split dev --workers 2
+python scripts/run_diverse.py --split test2 --workers 2
+python scripts/report_diverse.py --split test2       # docs/VALIDATION_DIVERSE.md
 
 # Phase 5 (LLM and hybrid agents): no extra packages needed
 python scripts/phase5_dryrun.py --scenario e2b_regime --n-paths 5 --policy merton   # mock model, checks the plumbing
@@ -103,6 +123,7 @@ src/bench/
   experiment.py     Phase 2 protocol: references, tuning, selection, evaluation
   ensemble/         Phase 3: agent observables (u, P(bear)), allocators, signals, AUROC bootstrap, logistic fit
   phase3.py         Phase 3 protocol: population, allocator candidates, selection, signals, labels
+  diverse.py        diverse-agent follow-up: populations, signals, verdict rules, test2 guard
   rl/               Phase 4: training scenarios, observation, SB3 vector env, RL agent adapter, training runs
   phase4.py         Phase 4 protocol: gate, val selection, two-level bootstrap analysis
   llm/              Phase 5: config, request + write-once cache, strict reply validator, tools, prompts,
@@ -121,9 +142,9 @@ src/bench/
     stats.py        paired bootstrap over paths
     evaluate.py     score rollouts against the oracle, write-once evals/
     probes.py       test-only path-dependent policy for validating regret
-scripts/            run_phase0.py, validate_phase0.py, validate_phase1.py, tune_phase2.py, validate_phase2.py
-tests/              Phase 0, 1 and 2 test suites
-docs/               VALIDATION.md, VALIDATION_PHASE1.md, VALIDATION_PHASE2.md and figures
+scripts/            one set per phase, see Usage
+tests/              test suites of all phases
+docs/               validation reports, Phase 5 notes and figures
 models/phase4/      the two learnability-gate models (PPO, SAC) with checksums
 DECISIONS.md        decision log
 ```

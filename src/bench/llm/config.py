@@ -13,6 +13,8 @@ from pathlib import Path
 
 import yaml
 
+from bench.rng import TEST_SPLITS
+
 ROOT = Path(__file__).resolve().parents[3]
 MODES = ("direct", "hybrid")
 BACKENDS = ("file_exchange", "mock")
@@ -182,8 +184,8 @@ def validate(cfg: Phase5Config) -> None:
         raise ValueError("temperature must be non-negative")
     if not e.scenarios or len(set(e.scenarios)) != len(e.scenarios):
         raise ValueError("scenarios must be a non-empty list without repeats")
-    if e.pilot.split == "test":
-        raise ValueError("the pilot must not use the test split")
+    if e.pilot.split in TEST_SPLITS:
+        raise ValueError("the pilot must not use a test split")
     if e.final.split != "test":
         raise ValueError("final results come from the test split")
     if min(e.pilot.n_paths, e.final.n_paths) < 2 or e.repeat_paths < 1 or e.repeat_paths > e.final.n_paths:

@@ -1065,3 +1065,14 @@ pass/fail part equals the dev run's.
 - **Diversity: not shown to help.** Against P3, the policy error of equal weighting is 0.071 lower in e2a and 0.054
   higher in e2b. No detection gain. Crash CVaR is lower in both, which is reported but was not a registered criterion.
 - The scope is these agents, one simulated asset and these scenarios. LLM populations (H4) are not tested here.
+
+**D-085 (2026-12-04) Phase 5 code merged into the main tree. No result or protocol changed.**
+- The contents of ugrc-bench-phase5-code/ moved to the same paths in the repository root. PHASE5_ALL_IN_ONE.md was
+  deleted: it held older versions of llm/agent.py, llm/tools.py and test_llm_tools.py. It stays in git history.
+- pyproject.toml was lost and has been written again. docs/VALIDATION.md, VALIDATION_PHASE1.md and
+  VALIDATION_PHASE4.md are also missing. The first two can be regenerated. The third cannot: its script needs
+  a full Phase 4 run, which never happened (D-061).
+- The Phase 5 config check now refuses test2 as well as test for the pilot. The prompts, the agent settings and
+  the hashes are unchanged.
+- Open, to be settled before any LLM call: whether the final Phase 5 run uses the test split, which Phase 3 has
+  used more than once, or fresh seeds.

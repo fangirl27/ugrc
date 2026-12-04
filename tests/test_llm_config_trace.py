@@ -64,7 +64,8 @@ def test_agent_hash_covers_prompt_settings_only():
     ("agent__sigma_bounds", [0.0, 1.0]), ("agent__sigma_bounds", [0.5]),
     ("llm__backend", "openai"), ("llm__temperature", -0.1),
     ("experiment__scenarios", []), ("experiment__scenarios", ["e0_base", "e0_base"]),
-    ("experiment__pilot", {"split": "test", "n_paths": 5}), ("experiment__final", {"split": "val", "n_paths": 40}),
+    ("experiment__pilot", {"split": "test", "n_paths": 5}), ("experiment__pilot", {"split": "test2", "n_paths": 5}),
+    ("experiment__final", {"split": "val", "n_paths": 40}),
     ("experiment__pilot", {"split": "dev", "n_paths": 1}), ("experiment__repeat_paths", 41),
 ])
 def test_invalid_settings_are_rejected(path, value):
