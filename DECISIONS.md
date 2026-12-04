@@ -1216,3 +1216,185 @@ After step 3 only bug fixes are allowed, each logged. Pilot results never change
 - Mixed shares one member with Same, and its other two members are classical estimators, not other LLMs.
 - Temperature and model version cannot be fixed with sub-agents; the repeats measure the spread.
 - One simulated asset, two regime-switching scenarios with the same switch times.
+
+**D-087 (2026-12-04) A new H4, without LLM agents: when does adapting pay? Written before its final run.**
+Approved on 2026-12-04 by Rajavi, Ishan and the supervisor (reported by Rajavi). Supersedes D-086 and withdraws the LLM
+experiment of D-062 to D-067. Section numbers below are those of this entry.
+
+**1. What changes and why**
+
+- The LLM experiment (D-062 to D-067, D-086) is withdrawn before any LLM call. Reason: it needs thousands of calls
+  and no API budget is available. The supervisor allowed the proposal to change (reported by Rajavi, 2026-12-04).
+  The code stays in the repository as future work.
+- H4 becomes a question about **when adapting to a changing market pays at all**.
+- **This idea came after the H2 and H3 results were known** and was motivated by them. H2 and H3 stay closed (D-084)
+  with their verdicts unchanged.
+- `test3` was reserved for the LLM experiment and has never been used. It becomes the single final run of this one.
+
+**2. The question**
+
+An adaptive agent estimates the market from recent returns. A short window is noisy and a long one is out of date. A
+fixed allocation has neither problem, but ignores the change. So adapting should pay only when the change is large
+and lasts long enough. We calculate where that boundary lies **before** the experiment and test whether agents follow it.
+
+**3. Markets**
+
+Two hidden regimes with the same volatility and different drift. Both have the same expected length.
+
+- d = difference in Sharpe ratio between the regimes: 0.5, 1, 1.5, 2, 3
+- tau = expected regime length in years: 0.25, 0.5, 1, 2, 4
+- That gives 25 markets. In all of them r = 0.03, volatility = 0.20, average drift = 0.08, so the average Sharpe ratio
+  is 0.25 and the best fixed allocation is 1.25. Bull drift = 0.08 + 0.1 d, bear drift = 0.08 - 0.1 d.
+- The starting regime is random (50/50). Allocations stay in [0, 1.5]. No trading costs.
+- 2016 daily steps (8 years). Scoring starts at B = 504, after the longest window has filled.
+
+**4. The prediction, fixed in advance**
+
+Work in units of allocation x volatility, so the best position in a regime equals its Sharpe ratio. A rolling estimate
+over a window of W years is the average Sharpe ratio over that window plus normal noise with standard deviation
+1/sqrt(W). Clipping it to the allowed range and averaging over regime histories gives the expected yearly log growth.
+Subtracting the growth of the best fixed allocation gives the **predicted gain** G(d, tau), at the best window in the grid.
+
+**Without allocation limits** the answer is one number. With a = 2W/tau, adapting pays when
+
+    d^2 * tau  >  4 / max over a of [ (1 - exp(-a))/a - exp(-a) ]  =  13.4      (best window about 0.9 tau)
+
+**With limits this is no longer one number.** The limits cut off the worst estimation errors, so adapting pays earlier,
+and the boundary also depends on d, the average Sharpe ratio and the limits. The experiment therefore uses G
+itself and not d^2 * tau.
+
+Predicted gain per year, with the best window in days:
+
+| d \ tau | 0.25 | 0.5 | 1 | 2 | 4 |
+|---|---|---|---|---|---|
+| 0.5 | -0.0127 (504) | -0.0121 (504) * | -0.0109 (504) | -0.0090 (504) | -0.0070 (504) |
+| 1 | -0.0089 (63) | -0.0059 (63) * | -0.0018 (126) x | +0.0037 (378) * | +0.0105 (504) |
+| 1.5 | -0.0011 (63) x | +0.0055 (63) | +0.0137 (126) * | +0.0241 (252) | +0.0360 (378) |
+| 2 | +0.0095 (63) | +0.0209 (63) * | +0.0342 (126) | +0.0497 (252) | +0.0670 (378) |
+| 3 | +0.0392 (21) | +0.0623 (63) | +0.0858 (126) | +0.1102 (126) * | +0.1375 (252) |
+
+- `x`: too close to call (|G| < 0.002). Run and reported, never used for a verdict.
+- `*`: already seen in the dev trial of section 7. Run and reported, never used for a verdict.
+- The **17 other markets decide**: 5 where adapting should lose and 12 where it should win.
+
+The table must be reproduced by project code, with a test against the closed form, before the final run.
+If that code disagrees with the table by more than 0.001 in any market, the difference is explained and logged first.
+
+**5. Agents, tuning and score**
+
+| Agent | Values tried |
+|---|---|
+| Fixed allocation | 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5 |
+| Rolling Merton, window | 21, 63, 126, 252, 378, 504 |
+| Trend, longest average | 21, 63, 126, 252, 378, 504 |
+| BOCPD, expected segment length | 42, 63, 126, 252, 504, 1008 |
+| Online HMM, warm-up | 252 (not tuned, it is slow and refits on all data anyway) |
+
+- Values are chosen **separately in each market** on 500 `train` paths, by the score below. So every agent gets its
+  best chance. This differs from Phases 2 and 3, where one value served every scenario.
+- **Score:** expected yearly log growth given the true drift at each step, averaged over steps t >= B. This uses the
+  simulator's ground truth and removes most of the luck in realised returns. It is also the tuning score, which is
+  an advantage no real investor has; it is the same for all agents.
+- **Ensemble (EW):** the equal-weighted average of the four adaptive agents.
+- **Best single agent:** the adaptive agent with the best `train` score in that market.
+- **Information-matched oracle:** knows the true model but not the regime. It shows how much of the gain is available
+  at all, and so splits each agent's shortfall into "not knowable from prices" and "lost by the agent".
+
+**6. Hypotheses and pass rules**
+
+Every comparison is on the same `test3` paths, with a paired bootstrap over paths (2000 replicates, 95%).
+A market is **correct** for an agent if its interval against the fixed allocation lies wholly on the predicted side of 0.
+
+**H4a. The boundary exists where calculated.** Rolling Merton is correct in at least 11 of the 12 "win" markets and
+all 5 "lose" markets.
+
+**H4b. The boundary carries over to agents it was not calculated for.** Judged for trend and for BOCPD: each is correct
+in at least 10 of the 12 "win" markets **and** at least 4 of the 5 "lose" markets. Both limits are needed, because
+always answering "win" would already get 12 of 17 right. Supported if both agents pass, partly supported if one
+does, otherwise not supported.
+
+**H4c. Combining agents does not help where adapting pays most.** In the 10 deciding markets with G >= 0.01, EW is worse
+than the best single agent by at least 0.002 a year, with the interval below 0, in at least 8.
+
+H4a and H4b are the main claims. H4c is secondary. Each gets its own verdict and there is no combined one.
+
+**Reported, never used for a verdict**
+
+- The online HMM against the boundary. The trial suggests it does **not** follow it: it also has to learn the whole
+  model, so it needs a stronger signal.
+- EW against the best single agent where adapting loses, and EW without the HMM.
+- Predicted against measured gain for rolling Merton in all 25 markets (size, not only sign).
+- Disagreement as a warning signal: the gain in detection AUROC from adding it to the five-signal baseline (D-081), in
+  each market.
+- Where `e2a_regime` and `e2b_regime` fall. Their regimes have unequal lengths, and `e2b` also changes volatility, so
+  the calculation must be extended first.
+
+**7. What has already been looked at**
+
+A trial on 6 of the 25 markets with the real agents, on 400 `dev` paths: 200 to choose settings, 200 to measure. It
+used nearly the same grids (rolling and trend had 42 instead of 378). Gain over the fixed allocation, per year, with 95% half-widths:
+
+| d, tau | Predicted | Rolling Merton | Trend | BOCPD | HMM | EW minus best single | AUROC gain from disagreement |
+|---|---|---|---|---|---|---|---|
+| 0.5, 0.5 | -0.0121 | -0.0121 ± 0.0013 | -0.0081 ± 0.0011 | -0.0102 ± 0.0013 | -0.0107 ± 0.0017 | +0.0010 ± 0.0005 | -0.008 |
+| 1, 0.5 | -0.0059 | -0.0058 ± 0.0021 | -0.0022 ± 0.0020 | -0.0056 ± 0.0024 | -0.0092 ± 0.0025 | +0.0002 ± 0.0008 | +0.002 |
+| 1, 2 | +0.0037 | +0.0031 ± 0.0040 | +0.0063 ± 0.0034 | +0.0040 ± 0.0044 | -0.0027 ± 0.0038 | -0.0006 ± 0.0012 | +0.001 |
+| 1.5, 1 | +0.0137 | +0.0136 ± 0.0049 | +0.0163 ± 0.0045 | +0.0103 ± 0.0054 | -0.0006 ± 0.0050 | -0.0031 ± 0.0017 | +0.001 |
+| 2, 0.5 | +0.0209 | +0.0201 ± 0.0041 | +0.0234 ± 0.0038 | +0.0123 ± 0.0048 | -0.0029 ± 0.0047 | -0.0063 ± 0.0014 | +0.003 |
+| 3, 2 | +0.1102 | +0.1039 ± 0.0161 | +0.1104 ± 0.0148 | +0.0950 ± 0.0167 | +0.0397 ± 0.0157 | -0.0205 ± 0.0027 | +0.012 |
+
+What this changed:
+
+- **H4c was turned round.** The first idea was that combining and disagreement start to help as the signal grows. The
+  trial showed the opposite for combining, so H4c states what the trial suggested and tests it on other markets.
+- **Disagreement became exploratory.** Every interval for its AUROC gain included 0.
+- **The HMM was taken out of H4b**, because it was already seen not to follow the boundary.
+- These 6 markets were removed from all verdicts.
+
+Before that, a rough simulation outside the project code (own random numbers) compared a rolling rule with a fixed
+allocation in 30 similar markets. It suggested one threshold in d^2 * tau; section 4 shows why that was wrong.
+
+**8. Seeds, size and cost**
+
+- `train`: 500 paths per market for choosing settings. `test3`: 1000 paths per market, once.
+- Expected 95% half-width at 1000 paths: about 0.001 to 0.002 in most markets and 0.007 in the strongest.
+- Estimated time: 12 to 15 hours in total on the laptop with 6 processes, about half for choosing settings (`train`) and
+  half for the final run (`test3`). Nearly all of it is BOCPD and the HMM. The practice run on `dev` is extra. No LLM, API or GPU.
+- **Both parts can be run in sessions of any length.** Work is cut into small pieces (one market, one agent setting, a
+  block of paths; aimed at 10 to 15 minutes each) and each finished piece is saved. Running the same command again skips them.
+  Every path has its own seed, so the pieces must give exactly the result of one long run; a test checks this.
+- For `test3`, the code and configs must be unchanged between sessions, and **no result is computed or shown until every
+  piece is finished**. So nobody can stop early, or change anything, because of a partial result.
+
+**9. Order of work**
+
+1. Project code for the markets, the prediction, the score and the pass rules, with tests. `dev` seeds only.
+2. Choose settings on `train` and freeze them in a config file.
+3. A full practice run on `dev` with a smaller number of paths. Only bug fixes are allowed after it, each logged.
+4. Commit everything, then run `test3` once, with the same guard as `test2`.
+5. Report the result whatever it is.
+
+A literature review comes **before** step 4. It can change how the paper describes the contribution, but not the rules.
+
+**10. Limits known in advance**
+
+- **H4a is close to a check of the calculation**, since rolling Merton is the rule it was made for. The scientific weight is
+  in H4b and H4c.
+- That estimation error can beat optimisation is well known (for example DeMiguel, Garlappi and Uppal, 2009), and so is
+  theory for trend-following rules. The possible contribution is the boundary measured against a known optimum,
+  across several kinds of agent and for ensembles. Three quick searches found no such study; this is not a review.
+- One simulated asset, two regimes, equal volatility, equal regime lengths, normal returns, no trading costs.
+  Trading costs would move the boundary against the adaptive agents.
+- Settings are chosen with the true drift, so real agents would do worse than these.
+- The boundary depends on the allocation limits and the average Sharpe ratio. Only one value of each is tested.
+- The experiment can make a low signal a likely reason for the H2 and H3 failures. It cannot prove it.
+
+**11. Details fixed while writing the code, before any setting was chosen**
+
+- The score uses the continuous-time growth r + pi (mu - r) - pi^2 sigma^2 / 2 with the true drift, as the prediction does.
+- The prediction is computed without simulation, from the exact distribution of the time a two-state chain spends in
+  each state. The verdicts use the table in section 4, which is copied into `configs/boundary.yaml`.
+- "Adaptive agent with the best `train` score" compares the four agents at their chosen settings. Ties go to the first value.
+- Work is split into blocks of 125 paths: 4 blocks per market on `train`, 8 on `test3`. The practice run uses 1 block (125
+  `dev` paths) in all 25 markets.
+- Path i has the same random draws in every market, so markets are comparable but not independent of each other.

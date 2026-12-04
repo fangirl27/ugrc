@@ -1,5 +1,7 @@
 # Phase 5 infrastructure (steps 1 to 4), 2026-11-21
 
+> **Withdrawn by D-087 (2026-12-04): H4 no longer uses LLM agents. This code is kept as future work.**
+>
 > **Partly superseded by D-086 (2026-12-04)** in `DECISIONS.md`: scenarios, seeds (`test3`), H4 criteria and order of
 > work changed, and `scripts/run_phase5.py` now exists. The code description below still holds.
 

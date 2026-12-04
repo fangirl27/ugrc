@@ -4,14 +4,16 @@ Ground-truth evaluation of heterogeneous financial agents under controlled marke
 shocks. UGRC project, Ishan Burhade and Rajavi Gujarathi, IIT Madras.
 
 **Status (2026-12-04).** Phases 0 to 4 are finished, and so is a pre-registered follow-up with more diverse
-agents. Phase 5 (LLM agents, H4) is built and tested, but no model has been called.
+agents. H4 is now a question that needs no LLM: when does adapting to a changing market pay (D-087)? Its code is ready and
+its settings have not been chosen yet.
 
 | Part | Result | Report |
 |---|---|---|
 | Phase 3: allocators (H2), disagreement (H3) | H2 mostly unsupported, H3 not supported | `docs/VALIDATION_PHASE3.md` |
 | Diverse agents, run once on fresh seeds (D-081 to D-084) | H2 not supported, H3 not supported, diversity not shown to help | `docs/VALIDATION_DIVERSE.md` |
 | Phase 4: RL agents (PPO, SAC) | both failed the pre-registered learnability gate; not used | `DECISIONS.md`, D-048 to D-061 |
-| Phase 5: LLM agents (H4) | protocol fixed (D-086), runner built; next: the first pilot | `DECISIONS.md`, D-086 |
+| H4: when does adapting pay? | prediction and pass rules fixed; next: `run_boundary.py --stage tune` | `DECISIONS.md`, D-087 |
+| LLM agents (the old H4) | withdrawn before any model was called; code kept as future work | `DECISIONS.md`, D-086, D-087 |
 
 The LLM agent, tools, strict validator, write-once cache, trace logger and file-exchange backend are in
 `src/bench/llm/`; `configs/phase5.yaml` fixes the protocol (D-062 to D-067, amended by D-086).
@@ -82,13 +84,18 @@ python scripts/run_diverse.py --split dev --workers 2
 python scripts/run_diverse.py --split test2 --workers 2
 python scripts/report_diverse.py --split test2       # docs/VALIDATION_DIVERSE.md
 
-# Phase 5 (LLM and hybrid agents): no extra packages needed
+# H4 (D-087). Stop at any time and run the same command again; --minutes 60 ends a session by itself
+python scripts/run_boundary.py --stage tune          # settings on train -> configs/boundary_selection.yaml (commit it)
+python scripts/run_boundary.py --stage dev           # practice run
+python scripts/run_boundary.py --stage final         # test3, once
+
+# LLM and hybrid agents (withdrawn by D-087, future work): no extra packages needed
 python scripts/phase5_dryrun.py --scenario e2b_regime --n-paths 5 --policy merton   # mock model, checks the plumbing
 python scripts/phase5_exchange.py pending <exchange_dir>                            # requests waiting for an answer
 
 python scripts/run_phase5.py --stage pilot1 --mock                                  # any stage with a fake model
 python scripts/run_phase5.py --stage pilot1 --exchange <dir outside the repository> # one round; repeat until finished
-# then pilot2, repeats, and final (test3, once)
+# then pilot2 and repeats; the final stage is refused (test3 belongs to D-087)
 
 # skip the slow Monte Carlo tests while iterating
 pytest -m "not slow"
@@ -127,7 +134,8 @@ src/bench/
   experiment.py     Phase 2 protocol: references, tuning, selection, evaluation
   ensemble/         Phase 3: agent observables (u, P(bear)), allocators, signals, AUROC bootstrap, logistic fit
   phase3.py         Phase 3 protocol: population, allocator candidates, selection, signals, labels
-  h4.py             H4 experiment: groups, measures, pass rules (D-086)
+  boundary.py       H4 experiment (D-087): markets, prediction, pieces of work, pass rules
+  h4.py             withdrawn LLM version of H4: groups, measures, pass rules (D-086)
   diverse.py        diverse-agent follow-up: populations, signals, verdict rules, test2 guard
   rl/               Phase 4: training scenarios, observation, SB3 vector env, RL agent adapter, training runs
   phase4.py         Phase 4 protocol: gate, val selection, two-level bootstrap analysis

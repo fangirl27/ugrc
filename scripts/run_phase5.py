@@ -1,4 +1,5 @@
-"""The H4 experiment with LLM agents (D-086), one stage at a time.
+"""The H4 experiment with LLM agents (D-086), one stage at a time. WITHDRAWN by D-087: kept as future work, and the
+final stage is refused because test3 now belongs to scripts/run_boundary.py.
 
     python scripts/run_phase5.py --stage pilot1  --exchange <dir>   LLM agent, e2b, 5 dev paths
     python scripts/run_phase5.py --stage pilot2  --exchange <dir>   all three LLM agents, e2a and e2b, 5 dev paths
@@ -196,6 +197,8 @@ def main() -> int:
                   LLMCache(tmp / "cache"), {"mock": True})
         print("mock run: these numbers mean nothing")
         return 0
+    if a.stage == "final":
+        sys.exit("refused: D-087 withdrew this experiment and gave test3 to scripts/run_boundary.py")
     ex = a.exchange.resolve()
     if ex == ROOT or ROOT in ex.parents:
         sys.exit("refused: the exchange directory must be outside the repository (D-063)")

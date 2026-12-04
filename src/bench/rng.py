@@ -11,7 +11,7 @@ Splits
   val   : model selection
   test  : final reported results only; never used for tuning
   test2 : fresh final seeds for the diverse-agent follow-up, run once (D-081)
-  test3 : fresh final seeds for the H4 experiment with LLM agents, run once (D-086)
+  test3 : fresh final seeds for the H4 experiment, run once (D-087; first reserved by D-086)
   dev   : simulator and oracle validation, unit tests, plots during development
 """
 
