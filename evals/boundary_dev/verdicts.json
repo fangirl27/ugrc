@@ -1,0 +1,35 @@
+{
+  "H4a": {
+    "verdict": "not supported",
+    "correct": {
+      "win": 12,
+      "lose": 4
+    }
+  },
+  "H4b": {
+    "verdict": "supported",
+    "passes": {
+      "trend": true,
+      "bocpd": true
+    },
+    "correct": {
+      "trend": {
+        "win": 12,
+        "lose": 5
+      },
+      "bocpd": {
+        "win": 10,
+        "lose": 4
+      }
+    }
+  },
+  "H4c": {
+    "verdict": "not supported",
+    "ensemble_worse": 7
+  },
+  "markets": {
+    "win": 12,
+    "lose": 5,
+    "strong": 10
+  }
+}
