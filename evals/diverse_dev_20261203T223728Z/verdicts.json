@@ -1,0 +1,45 @@
+{
+  "H2": {
+    "verdict": "not supported",
+    "parts": {
+      "inverse_uncertainty|e2a_regime|policy_error": true,
+      "inverse_uncertainty|e2a_regime|crash_cvar": false,
+      "inverse_uncertainty|e2a_regime|beats_ew": false,
+      "inverse_uncertainty|e2b_regime|policy_error": true,
+      "inverse_uncertainty|e2b_regime|crash_cvar": false,
+      "inverse_uncertainty|e2b_regime|beats_ew": false,
+      "disagreement_gated|e2a_regime|policy_error": false,
+      "disagreement_gated|e2a_regime|crash_cvar": true,
+      "disagreement_gated|e2a_regime|beats_ew": false,
+      "disagreement_gated|e2b_regime|policy_error": false,
+      "disagreement_gated|e2b_regime|crash_cvar": true,
+      "disagreement_gated|e2b_regime|beats_ew": false
+    }
+  },
+  "H3": {
+    "verdict": "not supported",
+    "detection": false,
+    "early_warning": false,
+    "parts": {
+      "detection|e2a_regime": false,
+      "detection|e2b_regime": false,
+      "early_warning|rolling_vol": false,
+      "early_warning|cusum_mean": false,
+      "early_warning|bocpd_recent": false
+    }
+  },
+  "diversity": {
+    "diversity_helps_policy_error": false,
+    "diversity_helps_detection": false,
+    "parts": {
+      "policy_error|P3|e2a_regime": true,
+      "auroc|P3|e2a_regime": false,
+      "policy_error|P3|e2b_regime": false,
+      "auroc|P3|e2b_regime": false,
+      "policy_error|P1|e2a_regime": true,
+      "auroc|P1|e2a_regime": false,
+      "policy_error|P1|e2b_regime": false,
+      "auroc|P1|e2b_regime": false
+    }
+  }
+}

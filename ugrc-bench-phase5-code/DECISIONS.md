@@ -1044,3 +1044,12 @@ were used only with placeholder settings, to test the code.
   and scripts (compared by git tree hash).
 - ewstats.py now multiplies matrices through SciPy's BLAS, because this NumPy build has none. The entries
   are integers and halves, so the results are bit-identical (tested).
+
+**D-083 (2026-12-04) Diverse-agent dev run finished; nothing changed because of it. Written before test2 was run.**
+- Tuning and calibration were done once (commit 9f04d4a). All three new agents were selected at a grid edge
+  (vol_target 0.05, trend 189, bocpd 42), and so was the P3 gated allocator (0.025). Kept, per D-081.
+- No threshold exists for the raw disagreement of P3: its alarm could never fire (D-070 guard).
+- The full dev run (evals/diverse_dev_20261203T223728Z) found no bugs. Its verdicts were H2 not supported, H3 not
+  supported, diversity not shown to help. No agent, grid, signal, criterion or pipeline code was changed after it.
+- Added after it: scripts/report_diverse.py, which only reads saved results and recomputes the verdicts
+  independently. It was written on the dev results and is used unchanged for test2.
