@@ -1398,3 +1398,15 @@ A literature review comes **before** step 4. It can change how the paper describ
 - Work is split into blocks of 125 paths: 4 blocks per market on `train`, 8 on `test3`. The practice run uses 1 block (125
   `dev` paths) in all 25 markets.
 - Path i has the same random draws in every market, so markets are comparable but not independent of each other.
+
+**D-088 (2026-12-05) H4 final run on test3: H4a, H4b and H4c supported. Written after the result.**
+- `test3` was run once (commit 7b753d4, clean, settings identical to the practice run), 1000 paths per market, with no restart.
+  Results: `evals/boundary_final`, report `docs/VALIDATION_BOUNDARY.md`. The verdicts were recounted from `gains.parquet` and agree.
+- **H4a supported:** rolling Merton correct in 12 of 12 "win" and 5 of 5 "lose" markets.
+- **H4b supported:** trend and BOCPD each correct in 12 of 12 and 5 of 5.
+- **H4c supported, at the minimum:** EW worse than the best single agent in 8 of the 10 strong markets. The two misses have tau = 4.
+- Read with this, which the report states: the average of the three agents without the online HMM (reported, not registered) meets
+  the H4c rule in only 5 of the 10 strong markets. Much of the cost of averaging comes from including the weak HMM.
+- The practice run on dev had H4a and H4c "not supported" (4 of 5 "lose", 7 of 10). Nothing was changed after it (D-087 section 9).
+- The literature review (`docs/LITERATURE_H4.md`) was done before this run. Three papers it marks as must-read were seen as abstracts
+  only and are still to be read before the contribution is described in a paper.

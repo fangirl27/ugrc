@@ -3,16 +3,16 @@
 Ground-truth evaluation of heterogeneous financial agents under controlled market
 shocks. UGRC project, Ishan Burhade and Rajavi Gujarathi, IIT Madras.
 
-**Status (2026-12-04).** Phases 0 to 4 are finished, and so is a pre-registered follow-up with more diverse
-agents. H4 is now a question that needs no LLM: when does adapting to a changing market pay (D-087)? Its code is ready and
-its settings have not been chosen yet.
+**Status (2026-12-05).** Phases 0 to 4 are finished, and so is a pre-registered follow-up with more diverse
+agents. H4 is now a question that needs no LLM: when does adapting to a changing market pay (D-087)? Its single final run
+is finished, and all three of its claims are supported (D-088).
 
 | Part | Result | Report |
 |---|---|---|
 | Phase 3: allocators (H2), disagreement (H3) | H2 mostly unsupported, H3 not supported | `docs/VALIDATION_PHASE3.md` |
 | Diverse agents, run once on fresh seeds (D-081 to D-084) | H2 not supported, H3 not supported, diversity not shown to help | `docs/VALIDATION_DIVERSE.md` |
 | Phase 4: RL agents (PPO, SAC) | both failed the pre-registered learnability gate; not used | `DECISIONS.md`, D-048 to D-061 |
-| H4: when does adapting pay? | prediction and pass rules fixed; next: `run_boundary.py --stage tune` | `DECISIONS.md`, D-087 |
+| H4: when does adapting pay? (D-087, D-088) | H4a, H4b, H4c supported; H4c only at the minimum, and mostly because of the weak HMM | `docs/VALIDATION_BOUNDARY.md` |
 | LLM agents (the old H4) | withdrawn before any model was called; code kept as future work | `DECISIONS.md`, D-086, D-087 |
 
 The LLM agent, tools, strict validator, write-once cache, trace logger and file-exchange backend are in
@@ -87,7 +87,7 @@ python scripts/report_diverse.py --split test2       # docs/VALIDATION_DIVERSE.m
 # H4 (D-087). Stop at any time and run the same command again; --minutes 60 ends a session by itself
 python scripts/run_boundary.py --stage tune          # settings on train -> configs/boundary_selection.yaml (commit it)
 python scripts/run_boundary.py --stage dev           # practice run
-python scripts/run_boundary.py --stage final         # test3, once
+python scripts/run_boundary.py --stage final         # test3, once (done: evals/boundary_final)
 
 # LLM and hybrid agents (withdrawn by D-087, future work): no extra packages needed
 python scripts/phase5_dryrun.py --scenario e2b_regime --n-paths 5 --policy merton   # mock model, checks the plumbing
