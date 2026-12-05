@@ -227,10 +227,29 @@ Tiers are not comparable across markets, and the two measures are never combined
 ## What it shows
 
 """]
-    s.append("SUMMARY_PLACEHOLDER\n\n## Values per market (tier, policy, value)\n")
+    s.append(SUMMARY + "\n## Values per market (tier, policy, value)\n")
     for mk in dict.fromkeys(t.market):
         s.append(f"\n### {mk} ({t[t.market == mk].environment.iloc[0]})\n\n{detail(t, mk)}\n")
     return "".join(s)
+
+
+# Hand-written from the tables of the run in evals/benchmark_o3 (code 0708be8); re-check it if the run is repeated.
+SUMMARY = """- **No policy leads everywhere.** Which policy is in tier 1 depends on the market, so a single overall rank would hide the
+  main finding. That is why the table is per market and the two measures are never combined.
+- **Outcome on the 11 `test2` markets:** the cautious disagreement-gated allocator `P2:alloc_gate_0.5` is in tier 1 in 7 of 11,
+  all of them markets where the drift falls or a crash comes after day 252, so holding little pays. It is near the bottom in
+  E0 (tier 17) and E2a (tier 16), where holding a lot pays. Tier 1 in the other four: `P3:alloc_ew` (E0), `fixed_0.250`
+  (e1_vol), `P2:alloc_ew` (E2a) and `vol_target_0.05` (E2b).
+- **Single learning agents** (rolling Merton, online HMM, trend) are in the bottom tiers for outcome in every `test2` market.
+  On decision quality they lead only in E2b (trend and online HMM) and e1_jump (trend).
+- **The two measures disagree.** Decision quality counts every miss linearly; growth barely punishes small misses and
+  punishes large ones heavily (the flat top of the growth curve). In E2b, for example, trend_189 is in tier 1 for decision
+  quality and tier 11 for outcome. `fixed_0.250` is in tier 1 for decision quality in 4 markets but for outcome in 1.
+- **E3 and E4** repeat `docs/VALIDATION_HIDDEN.md`: the online HMM is alone in tier 1 in E3 on both measures, and the fixed mix
+  1.25 is alone in tier 1 in E4 on both.
+- **Quirk:** in e1_jump the full-information oracle's outcome (-0.046 a year) is below every ranked policy, because it knows
+  the rules but not that the jump will come (D-004). Oracles are reference lines, not part of the ranking.
+"""
 
 
 def main() -> int:

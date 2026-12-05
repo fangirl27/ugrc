@@ -36,6 +36,7 @@ def call(base, path, body=None):
 def test_page_script_and_session(server):
     assert "ugrc-bench · live market".encode() in call(server, "/")[1]
     assert len(call(server, "/plotly.min.js")[1]) > 1_000_000
+    assert b"URLSearchParams" in call(server, "/?market=e3_regime_jump&days=10&shock=5:vol:2")[1]   # demo links
     cfg = json.loads(call(server, "/api/config")[1])
     assert cfg["markets"][0] == "e0_base" and set(cfg["shocks"]) == {"drift_drop", "vol_spike", "crash"}
     info = json.loads(call(server, "/api/reset", {"market": "e3_regime_jump", "path": 2})[1])

@@ -2,6 +2,9 @@
 
     python scripts/dashboard.py [--port 8050]        then open http://localhost:8050
 
+A link can open a ready-made demo, e.g. http://localhost:8050/?market=e3_regime_jump&path=0&days=1200&shock=600:vol:2
+(run 1200 days, with a volatility shock x2 on day 600; several shocks are separated by commas).
+
 Runs on this computer only (Python's own HTTP server, bound to 127.0.0.1); the chart library is the installed Plotly
 copy, so no internet is needed. Paths come from the dev split. A demonstration: nothing it shows is a result.
 """
@@ -97,11 +100,12 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, json.dumps(obj).encode(), "application/json")
 
     def do_GET(self):
-        if self.path == "/":
+        path = self.path.split("?", 1)[0]
+        if path == "/":
             self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
-        elif self.path == "/plotly.min.js":
+        elif path == "/plotly.min.js":
             self._send(200, PLOTLY_JS.read_bytes(), "application/javascript")
-        elif self.path == "/api/config":
+        elif path == "/api/config":
             self._json({"markets": LIVE["markets"], "shocks": LIVE["shocks"], "max_step": MAX_STEP})
         else:
             self._send(404, b"not found", "text/plain")
@@ -337,7 +341,15 @@ function stop(){if(timer)clearInterval(timer);timer=null;$("play").textContent="
  $("reset").onclick=reset;$("play").onclick=play;$("stepbtn").onclick=()=>step(1);
  $("market").onchange=reset;
  $("cgo").onclick=()=>shock($("ckind").value,+$("cval").value).catch(e=>alert(e.message));
- await reset();})();
+ // ready-made demo: ?market=e3_regime_jump&path=0&days=1200&shock=600:vol:2,900:jump:-0.15
+ const q=new URLSearchParams(location.search);
+ if(q.get("market"))$("market").value=q.get("market"); if(q.get("path"))$("path").value=q.get("path");
+ await reset();
+ const days=Math.min(+(q.get("days")||0),info.days);
+ const plan=(q.get("shock")||"").split(",").filter(Boolean).map(x=>x.split(":")).map(([d,k,v])=>({d:+d,k,v:+v})).sort((a,b)=>a.d-b.d);
+ while(D.t.length<days){const due=plan.filter(x=>x.d==D.t.length);for(const x of due)await shock(x.k,x.v);
+  const next=plan.find(x=>x.d>D.t.length);await step(Math.min(cfg.max_step,days-D.t.length,next?next.d-D.t.length:1e9));}
+ document.body.dataset.ready="1";})();
 </script></body></html>
 """
 
