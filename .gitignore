@@ -21,6 +21,7 @@ evals/*
 !evals/phase5_*/
 !evals/boundary_*/
 !evals/hidden_final/
+!evals/benchmark_o3/
 
 # Phase 5 file exchange (llm_cache/ is kept in git)
 llm_exchange/

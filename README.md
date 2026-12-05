@@ -6,7 +6,8 @@ shocks. UGRC project, Ishan Burhade and Rajavi Gujarathi, IIT Madras.
 **Status (2026-12-05).** Phases 0 to 4 are finished, and so is a pre-registered follow-up with more diverse
 agents. H4 is now a question that needs no LLM: when does adapting to a changing market pay (D-087)? Its single final run
 is finished, and all three of its claims are supported (D-088). Two new markets, E3 (jumps inside hidden regimes) and
-E4 (stochastic volatility), with exact oracles, are built; the first run of the existing agents on them is fixed in D-089.
+E4 (stochastic volatility), with exact oracles, are built and the existing agents were run on them once (D-089, D-090). The live simulator (O1), the ranked benchmark (O3) and the
+live dashboard (O5) are built (D-091).
 
 | Part | Result | Report |
 |---|---|---|
@@ -15,6 +16,7 @@ E4 (stochastic volatility), with exact oracles, are built; the first run of the 
 | Phase 4: RL agents (PPO, SAC) | both failed the pre-registered learnability gate; not used | `DECISIONS.md`, D-048 to D-061 |
 | H4: when does adapting pay? (D-087, D-088) | H4a, H4b, H4c supported; H4c only at the minimum, and mostly because of the weak HMM | `docs/VALIDATION_BOUNDARY.md` |
 | E3 and E4: existing agents on two new markets (D-089) | oracles checked; E3: only the HMM and BOCPD beat the fixed mix; E4: no agent does | `docs/VALIDATION_HIDDEN.md` |
+| O3: ranked benchmark, tiers per market (D-091) | no policy is best everywhere | `docs/BENCHMARK.md` |
 | LLM agents (the old H4) | withdrawn before any model was called; code kept as future work | `DECISIONS.md`, D-086, D-087 |
 
 The LLM agent, tools, strict validator, write-once cache, trace logger and file-exchange backend are in
@@ -95,6 +97,10 @@ python scripts/run_boundary.py --stage final         # test3, once (done: evals/
 python scripts/run_hidden.py --stage tune            # settings on train -> configs/hidden_selection.yaml (commit it)
 python scripts/run_hidden.py --stage final           # test4, once (done: evals/hidden_final)
 
+# O3 ranked benchmark and O5 live dashboard (D-091)
+python scripts/benchmark_o3.py                       # evals/benchmark_o3 and docs/BENCHMARK.md (needs the local runs/)
+python scripts/dashboard.py                          # then open http://localhost:8050
+
 # LLM and hybrid agents (withdrawn by D-087, future work): no extra packages needed
 python scripts/phase5_dryrun.py --scenario e2b_regime --n-paths 5 --policy merton   # mock model, checks the plumbing
 python scripts/phase5_exchange.py pending <exchange_dir>                            # requests waiting for an answer
@@ -139,6 +145,7 @@ src/bench/
   oracle_matched.py information-matched oracle, filtered-Merton reference
   hidden_model.py   E2-E4 as one hidden chain: both oracles and the exact score
   hidden_run.py     the E3/E4 agent run of D-089 (scripts/run_hidden.py)
+  live.py           live simulator: one path, one day at a time, shocks triggered while it runs (O1)
   agents/           fixed mix, rolling Merton, true-parameter and online HMM filter agents
   experiment.py     Phase 2 protocol: references, tuning, selection, evaluation
   ensemble/         Phase 3: agent observables (u, P(bear)), allocators, signals, AUROC bootstrap, logistic fit

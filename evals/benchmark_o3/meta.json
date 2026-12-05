@@ -1,0 +1,28 @@
+{
+  "sources": {
+    "diverse": "diverse_test2_20261204T003204Z",
+    "hidden": "hidden_test4"
+  },
+  "measures": {
+    "decision": "mean |pi - pi_ref| over the scored days (lower is better)",
+    "outcome": "exact expected log growth per year over the scored days (higher is better)"
+  },
+  "code": {
+    "commit": "0708be8be14c520b46dcc79376bc339cac9e1dee",
+    "clean": true,
+    "trees": {
+      "src": "3b8d859fd7e005c93cc56c4ff0637b8229cf8f6c",
+      "configs": "baf3475dd977cbe962d9ce98f8aa83444d5cb9a2",
+      "scripts": "5d2510d89ab7740a300d3cb684c936a9106a5a35"
+    }
+  },
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "1.26.4",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "bench": "0.1.0"
+  },
+  "created_utc": "20261205T081144Z"
+}
