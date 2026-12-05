@@ -5,7 +5,8 @@ shocks. UGRC project, Ishan Burhade and Rajavi Gujarathi, IIT Madras.
 
 **Status (2026-12-05).** Phases 0 to 4 are finished, and so is a pre-registered follow-up with more diverse
 agents. H4 is now a question that needs no LLM: when does adapting to a changing market pay (D-087)? Its single final run
-is finished, and all three of its claims are supported (D-088).
+is finished, and all three of its claims are supported (D-088). Two new markets, E3 (jumps inside hidden regimes) and
+E4 (stochastic volatility), with exact oracles, are built; the first run of the existing agents on them is fixed in D-089.
 
 | Part | Result | Report |
 |---|---|---|
@@ -13,6 +14,7 @@ is finished, and all three of its claims are supported (D-088).
 | Diverse agents, run once on fresh seeds (D-081 to D-084) | H2 not supported, H3 not supported, diversity not shown to help | `docs/VALIDATION_DIVERSE.md` |
 | Phase 4: RL agents (PPO, SAC) | both failed the pre-registered learnability gate; not used | `DECISIONS.md`, D-048 to D-061 |
 | H4: when does adapting pay? (D-087, D-088) | H4a, H4b, H4c supported; H4c only at the minimum, and mostly because of the weak HMM | `docs/VALIDATION_BOUNDARY.md` |
+| E3 and E4: existing agents on two new markets (D-089) | descriptive run, rules fixed before it | `docs/VALIDATION_HIDDEN.md` (after the run) |
 | LLM agents (the old H4) | withdrawn before any model was called; code kept as future work | `DECISIONS.md`, D-086, D-087 |
 
 The LLM agent, tools, strict validator, write-once cache, trace logger and file-exchange backend are in
@@ -89,6 +91,10 @@ python scripts/run_boundary.py --stage tune          # settings on train -> conf
 python scripts/run_boundary.py --stage dev           # practice run
 python scripts/run_boundary.py --stage final         # test3, once (done: evals/boundary_final)
 
+# E3 and E4 (D-089). Same resumable pieces as H4
+python scripts/run_hidden.py --stage tune            # settings on train -> configs/hidden_selection.yaml (commit it)
+python scripts/run_hidden.py --stage final           # test4, once -> evals/hidden_final
+
 # LLM and hybrid agents (withdrawn by D-087, future work): no extra packages needed
 python scripts/phase5_dryrun.py --scenario e2b_regime --n-paths 5 --policy merton   # mock model, checks the plumbing
 python scripts/phase5_exchange.py pending <exchange_dir>                            # requests waiting for an answer
@@ -126,10 +132,13 @@ src/bench/
   env/gbm.py        exact-increment GBM simulator
   env/shocks.py     drift / vol / jump scheduler
   env/regime.py     hidden two-state Markov regime (E2)
+  env/hidden.py     jumps inside the regimes (E3), stochastic-volatility chain (E4)
   oracle.py         full-information oracle, Merton reference, exact expectations
   optimize.py       vectorised log-optimal fraction under a mixture of lognormals
   filters.py        regime filters (offline log-space, online), Baum-Welch
   oracle_matched.py information-matched oracle, filtered-Merton reference
+  hidden_model.py   E2-E4 as one hidden chain: both oracles and the exact score
+  hidden_run.py     the E3/E4 agent run of D-089 (scripts/run_hidden.py)
   agents/           fixed mix, rolling Merton, true-parameter and online HMM filter agents
   experiment.py     Phase 2 protocol: references, tuning, selection, evaluation
   ensemble/         Phase 3: agent observables (u, P(bear)), allocators, signals, AUROC bootstrap, logistic fit
@@ -170,6 +179,8 @@ Single risky asset, risk-free rate r, daily steps (Δt = 1/252), log utility.
 - Wealth: `W[k+1] = W[k] * ((1 − π_k)e^{rΔt} + π_k S[k+1]/S[k])`, π_k ∈ [0, 1.5]
 - Oracle: `π*_k = argmax_π E[log((1 − π)e^{rΔt} + πe^X)]` at the true (μ_k, σ_k)
 - E2: (μ_k, σ_k) = (μ_{s_k}, σ_{s_k}) for a hidden two-state Markov chain s_k
+- E3: E2 plus at most one jump a day, probability rate_{s_k}Δt, log size normal; compensated, so each regime keeps its mean return
+- E4: constant μ; σ_k² from a 15-state Markov chain built from CIR (no leverage effect)
 - Information-matched oracle: `π*_k = argmax_π Σ_i q_k(i) E_i[log(...)]`, with
   `q_k(i) = P(s_k = i | prices up to k)` under the true model
 

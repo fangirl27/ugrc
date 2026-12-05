@@ -1,5 +1,5 @@
 """Geometric Brownian motion simulator (E0) with scheduled shocks (E1) or a hidden
-Markov regime (E2, see regime.py).
+Markov regime (E2, see regime.py); E3 and E4 (D-089) in hidden.py.
 
 Prices use the exact GBM log increment, so there is no Euler error in the price
 path itself:
@@ -17,6 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from bench.config import Config
+from bench.env.hidden import build_jump_regime_schedule, build_stochvol_schedule
 from bench.env.regime import build_regime_schedule
 from bench.env.shocks import Schedule, build_schedule
 from bench.rng import Stream, path_indices, path_rng
@@ -67,7 +68,10 @@ def simulate(cfg: Config, split: str, n_paths: int | None = None, paths: np.ndar
             raise ValueError("give n_paths or paths")
         paths = path_indices(n_paths)
     paths = np.asarray(paths, dtype=np.int64)
-    sched = build_regime_schedule(cfg, split, paths) if cfg.regime is not None else build_schedule(cfg, split, paths)
+    build = {"E3": build_jump_regime_schedule, "E4": build_stochvol_schedule}.get(cfg.environment)
+    if build is None:
+        build = build_regime_schedule if cfg.regime is not None else build_schedule
+    sched = build(cfg, split, paths)
     z = draw_normals(cfg, split, paths)
     lr = log_returns(z, sched, cfg.market.dt)
     log_s = np.log(cfg.market.s0) + np.concatenate([np.zeros((len(paths), 1)), np.cumsum(lr, axis=1)], axis=1)

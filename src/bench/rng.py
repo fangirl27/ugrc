@@ -12,6 +12,7 @@ Splits
   test  : final reported results only; never used for tuning
   test2 : fresh final seeds for the diverse-agent follow-up, run once (D-081)
   test3 : fresh final seeds for the H4 experiment, run once (D-087; first reserved by D-086)
+  test4 : fresh final seeds for the first run of the agents on E3 and E4, run once (D-089)
   dev   : simulator and oracle validation, unit tests, plots during development
 """
 
@@ -21,15 +22,16 @@ from enum import IntEnum
 
 import numpy as np
 
-SPLITS = {"train": 0, "val": 1, "test": 2, "dev": 3, "test2": 4, "test3": 5}
-TEST_SPLITS = frozenset({"test", "test2", "test3"})      # never used for tuning or calibration
+SPLITS = {"train": 0, "val": 1, "test": 2, "dev": 3, "test2": 4, "test3": 5, "test4": 6}
+TEST_SPLITS = frozenset({"test", "test2", "test3", "test4"})      # never used for tuning or calibration
 
 
 class Stream(IntEnum):
     DIFFUSION = 0   # Brownian shocks Z
     SHOCK_TIMES = 1  # draws of random shock times tau
     REGIME = 2      # hidden regime path (E2), D-019
-    # 3+ reserved for agents (exploration noise, LLM sampling, ...)
+    # 3 to 63 reserved for agents (exploration noise, LLM sampling, ...)
+    JUMPS = 64      # jump occurrence and size inside the regimes (E3), D-089
 
 
 def path_seed(master: int, split: str, path: int, stream: Stream) -> np.random.SeedSequence:

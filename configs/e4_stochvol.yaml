@@ -1,0 +1,14 @@
+# Stochastic volatility (E4, D-089): variance follows a 15-state Markov chain built from CIR.
+# Fixed 2026-12-05, before any code for E4 and before any run.
+extends: _base.yaml
+name: e4_stochvol
+environment: E4
+market:
+  mu: 0.08                         # constant drift
+  sigma: 0.20                      # = sqrt(theta)
+  n_steps: 2016                    # 8 years
+stochvol:
+  theta: 0.04                      # long-run variance
+  kappa: 4.0                       # mean reversion per year (half-life about 44 days)
+  xi: 0.4                          # volatility of variance; 2 kappa theta = 0.32 >= xi^2 = 0.16
+  n_states: 15

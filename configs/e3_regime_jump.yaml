@@ -1,0 +1,17 @@
+# Jumps inside hidden regimes (E3, D-089). The regimes of e2b_regime plus regime-dependent jumps.
+# Fixed 2026-12-05, before any code for E3 and before any run.
+extends: _base.yaml
+name: e3_regime_jump
+environment: E3
+market:
+  sigma: 0.15                      # = bull sigma (starting state)
+  n_steps: 2016                    # 8 years
+regime:
+  mu: [0.08, -0.10]                # bull, bear: drift of the normal part
+  sigma: [0.15, 0.30]
+  expected_duration: [252, 63]
+  p0: [1.0, 0.0]
+jumps:                             # per regime: at most one jump a day, probability rate * dt
+  rate: [1.0, 6.0]                 # per year
+  mean: [-0.03, -0.03]             # log jump size
+  sd: [0.02, 0.03]

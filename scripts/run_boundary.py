@@ -76,8 +76,10 @@ def _ignore_ctrl_c() -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)            # only the main process reacts, then stops the others
 
 
-def run_pieces(root: Path, todo: list, workers: int, minutes: float | None, total: int) -> bool:
-    """Work through the pieces. True when none are left."""
+def run_pieces(root: Path, todo: list, workers: int, minutes: float | None, total: int, work=None) -> bool:
+    """Work through the pieces with work(root, piece), bd.run_piece by default (scripts/run_hidden.py passes its own).
+    True when none are left."""
+    work = work or bd.run_piece
     t0, left, done = time.time(), list(todo), total - len(todo)
     print(f"{done} of {total} pieces done already", flush=True)
     if not left:
@@ -89,7 +91,7 @@ def run_pieces(root: Path, todo: list, workers: int, minutes: float | None, tota
         while left or running:
             over = minutes is not None and time.time() - t0 > 60 * minutes
             while left and len(running) < workers and not over:
-                running.add(ex.submit(bd.run_piece, (str(root), left.pop(0))))
+                running.add(ex.submit(work, (str(root), left.pop(0))))
             if not running:
                 break
             ready, running = wait(running, timeout=5, return_when=FIRST_COMPLETED)

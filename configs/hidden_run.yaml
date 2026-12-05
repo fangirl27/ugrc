@@ -1,0 +1,15 @@
+# First run of the existing agents on E3 and E4 (D-089). Fixed 2026-12-05, before any setting was chosen.
+name: hidden_v1
+markets: [e3_regime_jump, e4_stochvol]
+burn_in: 504                               # scoring starts here
+agents:                                    # the H4 grids (configs/boundary.yaml)
+  fixed_mix: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  rolling_merton: [21, 63, 126, 252, 378, 504]
+  trend: [21, 63, 126, 252, 378, 504]
+  bocpd: [42, 63, 126, 252, 504, 1008]
+  hmm_online: [252]
+checks:
+  k1_tol: 1.0e-12                          # full-information score minus any policy's, per path, must be >= -k1_tol
+  k2_tol: 1.0e-8                           # |hmm_true - information-matched oracle| on every day
+block: 125                                 # paths per piece of work
+splits: {train: 500, test4: 1000}

@@ -1410,3 +1410,61 @@ A literature review comes **before** step 4. It can change how the paper describ
 - The practice run on dev had H4a and H4c "not supported" (4 of 5 "lose", 7 of 10). Nothing was changed after it (D-087 section 9).
 - The literature review (`docs/LITERATURE_H4.md`) was done before this run. Three papers it marks as must-read were seen as abstracts
   only and are still to be read before the contribution is described in a paper.
+
+**D-089 (2026-12-05) Two new markets, E3 (jumps inside hidden regimes) and E4 (stochastic volatility), and one run of the existing agents on them. Written before any code for them and before any run.**
+
+**1. Why.** The proposal lists E3 and E4. Until now every market had normal daily returns and a volatility that was either fixed or
+switched with a two-state regime. E3 adds sudden jumps whose frequency depends on a hidden regime. E4 lets volatility move all the
+time. Several assets and correlation shocks stay future work: they need a different simulator, oracle and agents.
+
+**2. E3, `configs/e3_regime_jump.yaml`.** The two regimes of `e2b_regime` (bull mu 0.08, sigma 0.15, mean length 252 days; bear
+mu -0.10, sigma 0.30, mean length 63 days; start in bull), plus jumps. On each day, given the regime i governing that day's return, a
+jump happens with probability p_i = rate_i dt, independently of everything else, and its log size is normal (mean m_i, sd s_i).
+Rates are 1 a year in bull and 6 a year in bear; m = -0.03 in both; s = 0.02 in bull and 0.03 in bear. At most one jump a day: this is
+a Poisson jump process up to terms of order (rate dt)^2, chosen because it makes both oracles exact. The jumps are compensated, as in
+Merton's jump-diffusion: the drift of the normal part is lowered so that each regime's expected daily return is exactly that of
+`e2b_regime` (mu_i). Jumps change the shape of the risk, not the mean. (Changed while writing the code, before any run: with the jumps
+on top of mu, as first written, the stock's average return was below the risk-free rate, so the best fixed policy was all cash.) The jump draws use a new seed stream (64), so the normal draws Z are unchanged.
+
+**3. E4, `configs/e4_stochvol.yaml`.** Constant drift mu = 0.08. The variance v follows a Markov chain with 15 states built from the
+CIR model dv = kappa (theta - v) dt + xi sqrt(v) dW with theta = 0.04, kappa = 4, xi = 0.4 (Feller condition holds). The states are 15
+equal-probability bins of the CIR stationary gamma distribution; each state's variance is its bin's mean. Moves go only to the
+neighbouring bins, at the rates of the standard reversible (finite-volume) discretisation of the CIR Fokker-Planck equation; the
+one-day transition matrix is the matrix exponential of these rates. So the chain spends exactly 1/15 of the time in each bin, and its
+autocorrelation is exp(-kappa lag), as for CIR. (A first version, the exact one-day CIR move from each state's variance summed over
+the bins, was dropped while writing the code, before any run: it put 18% of the time in the top bin instead of 6.7%.) The chain starts
+from its stationary distribution. Day k's return is normal with the variance of the state on day k. **Simplification:** no
+correlation between price and volatility moves (no leverage effect), and the chain is a 15-state approximation of CIR. The simulated
+market *is* this chain, so the oracles are exact for it. The state path uses the regime seed stream (2).
+
+**4. The two oracles.** Both markets are hidden Markov chains with normal or normal-mixture daily returns. E3 is written as a
+four-state chain (regime x jump today or not), each state with a normal return. Then:
+- **Full information** knows the regime (E3) or the variance state (E4) governing the next return, not whether a jump comes. It
+  maximises the exact expected log growth of the next step: a two-part mixture in E3, one normal in E4 (64-node Gauss-Hermite).
+- **Information-matched** sees prices only and knows the true model. It runs the exact forward filter over the 4 (E3) or 15 (E4)
+  states and maximises the expected log growth under its beliefs. The filter and the optimiser are the existing ones (D-021, D-027).
+- **hmm_true** is the existing filter agent given the same true model. It must reproduce the information-matched oracle.
+
+**5. The run.** Agents: fixed mix, rolling Merton, trend, BOCPD, online HMM (window 252), as in H4, with the H4 grids
+(`configs/boundary.yaml`), plus hmm_true, EW (average allocation of the four adaptive agents) and EW without the HMM. 2016 days per
+path (8 years); scoring starts at day 504. Settings: per market and family, the grid value with the best mean score on 500 `train`
+paths (ties: the smaller value), chosen once. Then 1000 paths of a new split `test4` (key 6), run once, with a clean checkout and
+unchanged code (the H4 guards). The "best single agent" is the adaptive agent with the best `train` score.
+
+**6. Score.** For each day t >= 504, the exact expected log growth of that day's allocation given the full-information state
+(regime or variance state), from the same Gauss-Hermite rule, in units per year; averaged per path. H4 used the continuous-time
+formula, which ignores jumps, so it is not used here. Differences are paired by path with 95% bootstrap intervals (2000 replicates,
+the seed of `configs/metrics.yaml`).
+
+**7. Correctness checks.** If one fails, the result is reported as a bug, not as a finding.
+- K1: the full-information oracle scores at least as well as every other policy on every path (it maximises the score day by day).
+- K2: hmm_true's allocation equals the information-matched oracle's to within 1e-8 on every day of every path.
+
+**8. What is reported (descriptive; no hypothesis, no verdict).** Per market and policy: mean yearly score; the difference from
+the fixed mix and from the information-matched oracle, with intervals; the share of the information-matched oracle's gain over the
+fixed mix that the policy captures (ratio of means); the value of information (full minus information-matched); EW and EW without
+the HMM against the best single agent. Guesses written now so the report can say whether they were right: (a) in E4 the
+information-matched oracle captures more than 80% of the full-information gain over the fixed mix, because volatility can be read
+from prices; (b) in E3 every adaptive agent except possibly the online HMM beats the fixed mix.
+
+**9. Not changed.** Every existing config, hash, seed and result. E0 to E2 code paths behave as before (tests).

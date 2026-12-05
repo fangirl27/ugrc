@@ -111,6 +111,27 @@ class RegimeConfig:
 
 
 @dataclass(frozen=True)
+class JumpConfig:
+    """Jumps inside the hidden regimes (environment E3, D-089). Per regime i: on each step a jump
+    happens with probability rate_i * dt, at most one, and its log size is N(mean_i, sd_i^2)."""
+
+    rate: tuple[float, float]   # per year
+    mean: tuple[float, float]
+    sd: tuple[float, float]
+
+
+@dataclass(frozen=True)
+class StochVolConfig:
+    """Stochastic variance (environment E4, D-089): an n_states Markov chain built from the CIR model
+    dv = kappa (theta - v) dt + xi sqrt(v) dW. Drift is market.mu throughout."""
+
+    theta: float
+    kappa: float
+    xi: float
+    n_states: int
+
+
+@dataclass(frozen=True)
 class Config:
     name: str
     environment: str
@@ -120,6 +141,8 @@ class Config:
     seeds: SeedConfig
     shocks: tuple[ShockConfig, ...] = field(default_factory=tuple)
     regime: RegimeConfig | None = None
+    jumps: JumpConfig | None = None
+    stochvol: StochVolConfig | None = None
 
     # ------------------------------------------------------------------ io
     def to_dict(self) -> dict:
@@ -133,6 +156,12 @@ class Config:
             del d["regime"]
         else:
             d["regime"] = {k: list(v) for k, v in d["regime"].items()}
+        if self.jumps is None:            # likewise for E3 and E4 (D-089)
+            del d["jumps"]
+        else:
+            d["jumps"] = {k: list(v) for k, v in d["jumps"].items()}
+        if self.stochvol is None:
+            del d["stochvol"]
         return d
 
     def canonical_json(self) -> str:
@@ -152,14 +181,14 @@ class Config:
         cfg = Config(
             name=self.name, environment=self.environment, market=MarketConfig(**m),
             portfolio=self.portfolio, oracle=self.oracle, seeds=self.seeds, shocks=self.shocks,
-            regime=self.regime,
+            regime=self.regime, jumps=self.jumps, stochvol=self.stochvol,
         )
         validate(cfg)
         return cfg
 
     def with_shocks(self, shocks: list[dict] | tuple[ShockConfig, ...], name: str | None = None) -> "Config":
         """Return a copy with a different shock list (used by tests only; E0/E1 only)."""
-        if self.regime is not None:
+        if self.regime is not None or self.stochvol is not None:
             raise ValueError("with_shocks is for E0/E1 configs")
         parsed = tuple(s if isinstance(s, ShockConfig) else _parse_shock(s) for s in shocks)
         cfg = Config(
@@ -221,8 +250,28 @@ def _parse_regime(r: dict | None) -> RegimeConfig | None:
                         p0=_pair(r["p0"], "p0"))
 
 
+def _parse_jumps(r: dict | None) -> JumpConfig | None:
+    if r is None:
+        return None
+    unknown = set(r) - {"rate", "mean", "sd"}
+    if unknown:
+        raise ValueError(f"unknown jumps keys: {sorted(unknown)}")
+    return JumpConfig(rate=_pair(r["rate"], "rate"), mean=_pair(r["mean"], "mean"), sd=_pair(r["sd"], "sd"))
+
+
+def _parse_stochvol(r: dict | None) -> StochVolConfig | None:
+    if r is None:
+        return None
+    unknown = set(r) - {"theta", "kappa", "xi", "n_states"}
+    if unknown:
+        raise ValueError(f"unknown stochvol keys: {sorted(unknown)}")
+    return StochVolConfig(theta=float(r["theta"]), kappa=float(r["kappa"]), xi=float(r["xi"]),
+                          n_states=int(r["n_states"]))
+
+
 def from_dict(raw: dict) -> Config:
-    expected = {"name", "environment", "market", "portfolio", "oracle", "seeds", "shocks", "regime"}
+    expected = {"name", "environment", "market", "portfolio", "oracle", "seeds", "shocks", "regime", "jumps",
+                "stochvol"}
     unknown = set(raw) - expected
     if unknown:
         raise ValueError(f"unknown top-level config keys: {sorted(unknown)}")
@@ -240,6 +289,8 @@ def from_dict(raw: dict) -> Config:
         seeds=SeedConfig(master=int(raw["seeds"]["master"])),
         shocks=tuple(_parse_shock(s) for s in (raw.get("shocks") or [])),
         regime=_parse_regime(raw.get("regime")),
+        jumps=_parse_jumps(raw.get("jumps")),
+        stochvol=_parse_stochvol(raw.get("stochvol")),
     )
     validate(cfg)
     return cfg
@@ -263,8 +314,30 @@ def validate(cfg: Config) -> None:
     if cfg.oracle.gh_nodes < 16:
         raise ValueError("use at least 16 Gauss-Hermite nodes")
 
-    if (cfg.environment == "E2") != (cfg.regime is not None):
-        raise ValueError("environment E2 needs a regime section, and only E2 may have one")
+    if (cfg.environment in ("E2", "E3")) != (cfg.regime is not None):
+        raise ValueError("environments E2 and E3 need a regime section, and only they may have one")
+    if (cfg.environment == "E3") != (cfg.jumps is not None):
+        raise ValueError("environment E3 needs a jumps section, and only E3 may have one")
+    if (cfg.environment == "E4") != (cfg.stochvol is not None):
+        raise ValueError("environment E4 needs a stochvol section, and only E4 may have one")
+    if cfg.jumps is not None:
+        j = cfg.jumps
+        if min(j.rate) < 0 or max(j.rate) * m.dt > 0.1:
+            raise ValueError("jump rates must be non-negative with rate * dt <= 0.1")
+        if min(j.sd) <= 0:
+            raise ValueError("jump sds must be positive")
+    if cfg.stochvol is not None:
+        v = cfg.stochvol
+        if cfg.shocks:
+            raise ValueError("E4 configs take no scheduled shocks")
+        if min(v.theta, v.kappa, v.xi) <= 0:
+            raise ValueError("stochvol theta, kappa and xi must be positive")
+        if 2 * v.kappa * v.theta < v.xi**2:
+            raise ValueError("stochvol must satisfy the Feller condition 2 kappa theta >= xi^2")
+        if not 3 <= v.n_states <= 50:
+            raise ValueError("stochvol n_states must be between 3 and 50")
+        if abs(m.sigma - v.theta**0.5) > 1e-12:
+            raise ValueError("market.sigma must equal sqrt(stochvol.theta)")
     if cfg.regime is not None:
         g = cfg.regime
         if cfg.shocks:

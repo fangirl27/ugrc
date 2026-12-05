@@ -177,13 +177,13 @@ def test_invalid_regimes_rejected(change, msg):
 def test_regime_and_environment_must_agree():
     raw = _raw()
     from_dict(raw)
-    with pytest.raises(ValueError, match="E2 needs a regime"):
+    with pytest.raises(ValueError, match="E2 and E3 need a regime"):
         from_dict(raw | {"environment": "E1"})
     with pytest.raises(ValueError, match="no scheduled shocks"):
         from_dict(raw | {"shocks": [{"type": "drift", "value": 0.0, "tau": 10}]})
     no_regime = dict(raw)
     del no_regime["regime"]
-    with pytest.raises(ValueError, match="E2 needs a regime"):
+    with pytest.raises(ValueError, match="E2 and E3 need a regime"):
         from_dict(no_regime)
     with pytest.raises(ValueError, match="E0/E1"):
         cfg_of("e2a_regime").with_shocks([])
