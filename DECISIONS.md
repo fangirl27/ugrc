@@ -1478,3 +1478,42 @@ from prices; (b) in E3 every adaptive agent except possibly the online HMM beats
 - Both guesses of D-089 section 8 were wrong (E4 share 0.75; in E3 rolling Merton and trend lost to the fixed mix).
 - Before the run, two design changes were made while writing the code and recorded in D-089 itself: compensated jumps in E3 and
   the reversible CIR chain in E4. Nothing was changed after the run.
+
+**D-091 (2026-12-05) The remaining outcomes O1, O3 and O5 of the proposal. Written before any code for them.**
+
+**1. O1, live simulator (`src/bench/live.py`).** The proposal asks for markets E0 to E4 "with scheduled or interactively triggered
+shocks, and computing both oracles at every step". E0 to E4 and scheduled shocks exist. Added: `LiveMarket`, which runs one path
+one day at a time and accepts shocks while it runs.
+- Same draws as the batch simulator: the path's random numbers and its hidden-state path come from the same seed streams, so with
+  no live shock the live returns equal `simulate()` exactly (tested). The hidden chain never depends on actions or shocks.
+- Live shocks, applied from the next return on: **drift** (add a number to the drift of every state), **volatility** (multiply the
+  volatility of every state), **jump** (add log(1 + x) to the next return only). On E0 a live drift or volatility shock at day tau
+  gives exactly the E1 market with that scheduled shock (tested).
+- Both oracles at every day. **Full information** knows the hidden state and every live shock already applied, never a future one.
+  **Information-matched** sees prices and knows the market's *configured* model, but not the live shocks (they are outside that
+  model). In E0/E1 it is the configured single-state model.
+- Agents see prices only, through the existing `MarketView`. Their allocations equal those of the batch rollout on the same path
+  (tested). Demo settings are fixed in `configs/live.yaml`; they are not tuned and are not results.
+- Every live session can be replayed from (config, path, list of (day, shock)).
+
+**2. O3, ranked benchmark (`scripts/benchmark_o3.py`, `docs/BENCHMARK.md`, `evals/benchmark_o3/`).** Built only from results that
+already exist; nothing is re-run or re-tuned.
+- Markets: the 11 markets of the diverse-agent run on `test2` (E0, five E1, two E2, three E1 precursor markets; 2000 paths, scoring
+  from day 189) and E3, E4 on `test4` (1000 paths, scoring from day 504). Allocations are read from the saved runs; markets and
+  oracles are recomputed from their seeds.
+- Ranked: every policy that sees only prices and does not know the model: fixed mix, rolling Merton, online HMM, volatility target,
+  trend, BOCPD and the twelve allocators of the diverse run; in E3/E4 the five agents and the two EW averages. The oracles and
+  hmm_true are shown as reference lines, not ranked.
+- Two measures, ranked separately, never combined: **decision quality** = mean |pi - pi_ref| over the scored days, pi_ref the
+  information-matched oracle in E2 to E4 and the full-information oracle otherwise (lower is better); **outcome** = exact expected
+  log growth per year over the scored days, given the full-information state (higher is better).
+- Tiers, per market and measure: the best policy leads tier 1; every policy whose paired 95% bootstrap interval (2000 replicates,
+  seed of `configs/metrics.yaml`) for its difference from the leader contains 0 joins tier 1. The rule is repeated on the policies
+  left, giving tier 2, 3, and so on. Also reported: in how many markets each policy is in tier 1, per measure.
+- Caveat stated in the report: the `runs/` folders these come from are local and not in git; the tables are.
+
+**3. O5, live dashboard (`scripts/dashboard.py`).** A local web page on top of O1, served by Python's own HTTP server (no new
+package; the chart library is the Plotly copy already installed). It shows the price, the full-information and
+information-matched allocations, every agent's allocation and its distance from the full-information oracle, the EW exposure and
+the disagreement (population standard deviation of the agents' allocations), with play, pause, speed, market choice and buttons
+that trigger live shocks. It is a demonstration; nothing it shows is a result.

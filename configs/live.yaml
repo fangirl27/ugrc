@@ -1,0 +1,15 @@
+# Live simulator and dashboard (O1, O5; D-091). Demonstration settings: not tuned, not results.
+markets: [e0_base, e1_drift, e1_crash, e2b_regime, e3_regime_jump, e4_stochvol]
+n_steps: 2016                    # days per live session (8 years); configs are run with this horizon
+split: dev                       # the live market replays dev paths, never a test split
+agents:
+  fixed_mix: 1.0
+  rolling_merton: 126
+  trend: 126
+  bocpd: 126
+  hmm_online: 252
+ensemble: [rolling_merton, trend, bocpd, hmm_online]     # EW averages these; disagreement is their population std
+shocks:                          # the dashboard's buttons
+  drift_drop: {kind: drift, value: -0.30}
+  vol_spike: {kind: vol, value: 2.0}
+  crash: {kind: jump, value: -0.15}
