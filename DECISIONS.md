@@ -1468,3 +1468,13 @@ information-matched oracle captures more than 80% of the full-information gain o
 from prices; (b) in E3 every adaptive agent except possibly the online HMM beats the fixed mix.
 
 **9. Not changed.** Every existing config, hash, seed and result. E0 to E2 code paths behave as before (tests).
+
+**D-090 (2026-12-05) E3/E4 run on test4: both checks pass; result reported. Written after the result.**
+- Settings chosen on `train` (commit 90c2af6); `test4` run once at that commit, clean, 1000 paths per market. Results
+  `evals/hidden_final`, report `docs/VALIDATION_HIDDEN.md`.
+- K1 and K2 pass in both markets.
+- E3: information-matched oracle +0.029 a year over the fixed mix; online HMM +0.008, BOCPD +0.002, rolling Merton -0.007, trend -0.006.
+- E4: information-matched oracle +0.005 a year over the fixed mix; every adaptive agent -0.010 to -0.013.
+- Both guesses of D-089 section 8 were wrong (E4 share 0.75; in E3 rolling Merton and trend lost to the fixed mix).
+- Before the run, two design changes were made while writing the code and recorded in D-089 itself: compensated jumps in E3 and
+  the reversible CIR chain in E4. Nothing was changed after the run.

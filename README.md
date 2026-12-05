@@ -14,7 +14,7 @@ E4 (stochastic volatility), with exact oracles, are built; the first run of the 
 | Diverse agents, run once on fresh seeds (D-081 to D-084) | H2 not supported, H3 not supported, diversity not shown to help | `docs/VALIDATION_DIVERSE.md` |
 | Phase 4: RL agents (PPO, SAC) | both failed the pre-registered learnability gate; not used | `DECISIONS.md`, D-048 to D-061 |
 | H4: when does adapting pay? (D-087, D-088) | H4a, H4b, H4c supported; H4c only at the minimum, and mostly because of the weak HMM | `docs/VALIDATION_BOUNDARY.md` |
-| E3 and E4: existing agents on two new markets (D-089) | descriptive run, rules fixed before it | `docs/VALIDATION_HIDDEN.md` (after the run) |
+| E3 and E4: existing agents on two new markets (D-089) | oracles checked; E3: only the HMM and BOCPD beat the fixed mix; E4: no agent does | `docs/VALIDATION_HIDDEN.md` |
 | LLM agents (the old H4) | withdrawn before any model was called; code kept as future work | `DECISIONS.md`, D-086, D-087 |
 
 The LLM agent, tools, strict validator, write-once cache, trace logger and file-exchange backend are in
@@ -93,7 +93,7 @@ python scripts/run_boundary.py --stage final         # test3, once (done: evals/
 
 # E3 and E4 (D-089). Same resumable pieces as H4
 python scripts/run_hidden.py --stage tune            # settings on train -> configs/hidden_selection.yaml (commit it)
-python scripts/run_hidden.py --stage final           # test4, once -> evals/hidden_final
+python scripts/run_hidden.py --stage final           # test4, once (done: evals/hidden_final)
 
 # LLM and hybrid agents (withdrawn by D-087, future work): no extra packages needed
 python scripts/phase5_dryrun.py --scenario e2b_regime --n-paths 5 --policy merton   # mock model, checks the plumbing
