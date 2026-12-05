@@ -1,0 +1,41 @@
+{
+  "split": "test4",
+  "n_paths": 1000,
+  "config_hash": "04c834b8c82d6c526c210a83c995d9759fd91594e4ef6fdeb62a3503555a1e0e",
+  "settings": {
+    "e3_regime_jump": {
+      "fixed_mix": 0.5,
+      "rolling_merton": 126,
+      "trend": 126,
+      "bocpd": 504,
+      "hmm_online": 252,
+      "best_single": "hmm_online"
+    },
+    "e4_stochvol": {
+      "fixed_mix": 1.25,
+      "rolling_merton": 504,
+      "trend": 504,
+      "bocpd": 63,
+      "hmm_online": 252,
+      "best_single": "trend"
+    }
+  },
+  "code": {
+    "commit": "90c2af6727531556564e0938816f58706aceebb3",
+    "clean": true,
+    "trees": {
+      "src": "67e5210ef0da285f8b460cc2b1bcc32dd1549cf3",
+      "configs": "8e3efef72112e62c5af18b9d359e03c2294f263f",
+      "scripts": "8a3eb00a423d3dd262ab154a161fc325d6e85404"
+    }
+  },
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "1.26.4",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "bench": "0.1.0"
+  },
+  "created_utc": "20261205T074958Z"
+}
