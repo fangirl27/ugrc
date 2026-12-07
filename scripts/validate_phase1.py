@@ -336,8 +336,10 @@ Entries without brackets have a zero-width interval. `n/a` = not defined for tha
 | unstable tail | CVaR still computed with the exact fractional estimator, flagged `unstable` when n(1 − α) < {MCFG.min_tail_obs} |
 | one class only | AUROC NaN |
 """
-    (DOCS / "VALIDATION_PHASE1.md").write_text(md, encoding="utf-8")
-    print(md)
+    out = DOCS / "VALIDATION_PHASE1.md"
+    out.write_text(md, encoding="utf-8")
+    # Only the path is printed: the report holds symbols such as π that a Windows console (cp1252) cannot show.
+    print(f"Report written to {out}")
 
 
 if __name__ == "__main__":

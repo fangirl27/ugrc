@@ -277,8 +277,10 @@ from that view (array bases included) holds a future price; changing anything af
 leaves every decision up to t unchanged, for agents and for the oracle; the oracle
 holds its pre-shock allocation through τ−1 on every path.
 """
-    (DOCS / "VALIDATION.md").write_text(md, encoding="utf-8")
-    print(md)
+    out = DOCS / "VALIDATION.md"
+    out.write_text(md, encoding="utf-8")
+    # Only the path is printed: the report holds symbols such as π that a Windows console (cp1252) cannot show.
+    print(f"Report written to {out}")
 
 
 if __name__ == "__main__":
