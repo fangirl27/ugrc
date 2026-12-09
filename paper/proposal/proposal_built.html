@@ -1,0 +1,139 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Research Proposal</title>
+<style>
+@page{size:A4;margin:24mm 26mm 22mm 26mm}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Palatino Linotype","Book Antiqua",Palatino,serif;font-size:11pt;line-height:1.42;color:#111;text-align:justify;hyphens:auto}
+.title{text-align:center;margin-top:6mm}
+.title h1{font-size:21pt;font-weight:bold;line-height:1.25;margin:0 0 16pt}
+.title .au{font-size:13pt;margin:3pt 0}
+.title .inst{font-size:12pt;margin-top:14pt}
+.title .kind{font-size:12pt;font-style:italic;margin-top:4pt}
+.abs{margin:10mm 6mm 4mm}
+h2{font-size:14pt;margin:20pt 0 8pt;break-after:avoid}
+h3{font-size:11.5pt;margin:13pt 0 5pt;break-after:avoid}
+p{margin:0 0 7pt}
+.eq{text-align:center;margin:8pt 0;font-style:italic}
+.eq span{float:right;font-style:normal}
+table{border-collapse:collapse;width:100%;font-size:9.6pt;margin:8pt 0 4pt;break-inside:avoid}
+th,td{border-top:1px solid #999;border-bottom:1px solid #999;padding:3.5pt 5pt;vertical-align:top;text-align:left}
+th{border-top:1.5px solid #000;border-bottom:1px solid #000}
+tr:last-child td{border-bottom:1.5px solid #000}
+td.c,th.c{text-align:center}
+.cap{font-size:9.6pt;margin-bottom:10pt}
+dl{margin:0 0 6pt}dt{font-weight:bold;float:left;width:3em}dd{margin:0 0 6pt 3em}
+.hyp{margin:0 0 6pt 3em}
+.defs td,.defs{border:none!important;font-size:10.5pt}
+.defs td{padding:2pt 6pt}
+.refs p{font-size:9.6pt;padding-left:2.2em;text-indent:-2.2em;margin:0 0 3pt;text-align:left}
+</style></head><body>
+
+<div class="title">
+<h1>When Does Adapting Pay?<br>A Ground-Truth Benchmark for<br>Adaptive Portfolio Policies</h1>
+<div class="au">Ishan Burhade</div><div class="au">Rajavi Gujarathi</div>
+<div class="au" style="font-size:11.5pt;margin-top:8pt">Supervisor: Dr. Jayganthan</div>
+<div class="inst">Indian Institute of Technology Madras</div>
+<div class="kind">UGRC Research Proposal</div>
+</div>
+<div class="abs">
+<h2 style="margin-top:0">Abstract</h2>
+<p>Adaptive investment strategies are usually judged by their realised returns, which mix decision quality with market luck and cannot say whether a given allocation was right. At realistic signal-to-noise ratios this is a severe problem: daily return noise is around forty times the daily drift, so even decades of data barely separate a good policy from a lucky one. We propose a family of simulated markets, ranging from geometric Brownian motion through scheduled shocks and hidden regime switching to jumps and stochastic volatility, in which the optimal log-utility allocation is known exactly at every step. Adaptive policies of six kinds act in these markets seeing prices only, and are scored against two oracles: a full-information optimum and an information-matched optimum that sees only what the policies see. Scoring uses the exact expected log growth of each decision, which removes return noise from the comparison. On top of the policy population, allocators combine the policies using only observable signals: realised utility, estimation uncertainty and inter-policy disagreement. We test four claims, each registered before its test data are used: that policies differ most in how quickly they adapt after a shock; that an uncertainty- or disagreement-aware allocator beats its best member; that a rise in disagreement gives an earlier warning of deterioration than realised volatility and change-point detection; and that whether adapting beats a fixed allocation at all is governed by a predictable boundary in the size and persistence of regime differences. The project delivers an open simulator, an evaluation framework, a ranked decision-quality benchmark and a live dashboard.</p>
+</div>
+
+<h2>1&nbsp;&nbsp;Problem Statement</h2>
+<p>Quantitative investors increasingly use <i>adaptive</i> strategies: rules that re-estimate expected returns from recent data, detect regime changes, follow trends or scale exposure by volatility. Such strategies are evaluated almost entirely on realised outcomes&mdash;cumulative return, Sharpe ratio and drawdown&mdash;measured on historical or simulated price paths. In real markets there is no uniquely correct action at any point in time. A profitable strategy therefore cannot be distinguished from a lucky one, and a strategy holding a badly mis-sized position may look acceptable until a shock exposes it.</p>
+<p>The difficulty is quantitative, not only conceptual. With an annual drift of 8% and volatility of 20%, the daily standard deviation is about forty times the daily mean. Estimating the drift to within &plusmn;2.5% a year takes roughly 64 years of data [1], and the growth-optimal objective is so flat near its maximum that a substantially mis-sized position costs only a fraction of a percent a year. It is therefore not possible, from returns alone, to tell whether an adaptive strategy makes sound decisions or whether it recognises a change in market conditions.</p>
+<p>This project builds controlled stochastic markets in which the optimal investment policy is known at every time step. The environments start from the classical Merton problem [2, 3] and extend to scheduled shocks, hidden regime switching, jumps and stochastic volatility. Two references are computed: a full-information optimum and an information-matched optimum that sees only prices. A population of adaptive policies&mdash;fixed-mix, rolling-window Merton, an online hidden Markov model, volatility targeting, trend following and Bayesian change-point detection&mdash;acts in these markets, and all are scored on one shared set of decision-quality metrics. Best, medium and low performance tiers emerge from the measurements rather than being assigned in advance.</p>
+<p>The project then asks two further questions. First, whether disagreement between policies carries information that can improve allocation or warn of deterioration. Second, and centrally, <i>when</i> adapting is worth it at all: whether there is a predictable boundary, set by how different market regimes are and how long they last, that separates markets where adaptive policies beat a fixed allocation from markets where they lose to it.</p>
+
+<h2>2&nbsp;&nbsp;Background and Motivation</h2>
+<h3>2.1&nbsp;&nbsp;Outcome-based evaluation and its limits</h3>
+<p>Backtests score strategies on a single realised path. Because expected returns are estimated with very large error [1], sophisticated portfolio rules often fail to beat naive ones out of sample: DeMiguel et al. show that the equally weighted 1/<i>N</i> portfolio is hard to beat with estimated mean-variance rules [4], and Jagannathan and Ma show that constraints which are &ldquo;wrong&rdquo; in theory can help in practice by limiting estimation error [5]. These findings point to estimation noise, not model choice, as the binding constraint, yet the standard evaluation tool&mdash;realised return&mdash;is itself dominated by that noise. An evaluation that measures the decision itself, against a known optimum, is needed.</p>
+<h3>2.2&nbsp;&nbsp;Optimal portfolio policies as ground truth</h3>
+<p>Continuous-time portfolio theory supplies such a reference. With one risky asset following geometric Brownian motion with drift &mu; and volatility &sigma;, a risk-free rate <i>r</i> and logarithmic utility, the optimal fraction of wealth in the risky asset is constant [2, 6]:</p>
+<div class="eq">&pi;* = (&mu; &minus; r) / &sigma;&sup2;<span>(1)</span></div>
+<p>When the drift switches between hidden regimes, the optimal policy depends on the investor&rsquo;s filtered belief about the regime [7]; for log utility it reduces to the Merton fraction evaluated at the filtered drift, and position constraints can be handled exactly [8]. The filter itself is the forward recursion of a hidden Markov model [9, 10]. Jumps and stochastic volatility [11] extend the family while keeping the optimum computable. This makes it possible to compare a policy&rsquo;s allocation &pi;<sub>t</sub> with &pi;*<sub>t</sub> at every step, before the outcome of that decision is observed.</p>
+<p>A fair reference must be denied exactly the information the policy is denied. We therefore report two oracles. The full-information oracle knows the true regime and parameters and gives an upper bound. The information-matched oracle knows the model but acts on the same price stream as the policies, and gives the fair reference [12].</p>
+<h3>2.3&nbsp;&nbsp;Regimes, adaptive rules and their value</h3>
+<p>Bull and bear regimes in equity returns are well documented [9, 13], and regime-aware allocation can matter economically [14, 15]. At the same time, adaptive rules must estimate from short, noisy windows: the choice of estimation window in the presence of breaks trades bias against variance [16]. Trend-following [17] and volatility-managed portfolios [18] are popular adaptive rules, and Bayesian online change-point detection [19] and CUSUM [20] are standard detectors. The closest prior work compares technical-analysis rules with model-based strategies under parameter mis-specification [21, 22, 23] and derives optimal trend-following rules in two-state models [24]. These studies analyse one rule family at a time; none tests, out of sample and against a known optimum, a pre-specified prediction of <i>where</i> a range of adaptive rules stop paying.</p>
+<h3>2.4&nbsp;&nbsp;Combination and disagreement</h3>
+<p>Combining forecasts often beats the best single forecast [25, 26], and combinations of sophisticated and naive portfolio rules can outperform both [27]. Online learning offers exponential weighting schemes with performance guarantees [28]. Disagreement among ensemble members is widely used as an uncertainty measure. It is open whether the observable disagreement among adaptive portfolio policies can be read as a signal by an investor&mdash;to reweight policies, reduce exposure, or detect a change before losses arrive. Answering this requires an environment where the true regime and the true optimal action are known.</p>
+
+<h2>3&nbsp;&nbsp;Research Gap</h2>
+<p>Table 1 positions the closest prior work against the four elements this proposal combines.</p>
+<table>
+<tr><th>Work</th><th class="c">Optimal policy as ground truth</th><th class="c">Range of adaptive policies</th><th class="c">Controlled shocks / regimes</th><th class="c">Pre-registered boundary test</th></tr>
+<tr><td>DeMiguel et al. [4]</td><td class="c">&ndash;</td><td class="c">&#10003;</td><td class="c">&ndash;</td><td class="c">&ndash;</td></tr>
+<tr><td>Tu [15]; Ang &amp; Bekaert [14]</td><td class="c">&sim;</td><td class="c">&ndash;</td><td class="c">&#10003;</td><td class="c">&ndash;</td></tr>
+<tr><td>Sass &amp; Haussmann [7]</td><td class="c">&#10003;</td><td class="c">&ndash;</td><td class="c">&#10003;</td><td class="c">&ndash;</td></tr>
+<tr><td>Blanchet-Scalliet et al. [22]</td><td class="c">&#10003;</td><td class="c">&sim;</td><td class="c">&#10003;</td><td class="c">&sim;</td></tr>
+<tr><td>Zakamulin &amp; Giner [24]</td><td class="c">&sim;</td><td class="c">&sim;</td><td class="c">&#10003;</td><td class="c">&ndash;</td></tr>
+<tr><td>Pesaran &amp; Timmermann [16]</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&#10003;</td><td class="c">&ndash;</td></tr>
+<tr><td><b>This proposal</b></td><td class="c">&#10003;</td><td class="c">&#10003;</td><td class="c">&#10003;</td><td class="c">&#10003;</td></tr>
+</table>
+<div class="cap">Table 1: Coverage of closest prior work. &#10003; = addressed; &sim; = partly addressed (e.g. one rule family, or analysis without an out-of-sample test); &ndash; = not addressed.</div>
+<p>Three gaps follow.</p>
+<dl>
+<dt>G1.</dt><dd><b>No decision-quality comparison across adaptive policies.</b> Studies with an optimal-policy ground truth analyse one method; comparisons of many rules score realised outcomes only. No work compares a range of adaptive policies against a known, information-matched optimum under the same shocks and regimes.</dd>
+<dt>G2.</dt><dd><b>No observable-signal allocator evaluated against ground truth, and no test of disagreement as a warning.</b> Combinations have been judged on returns; whether an allocator using only observable quantities moves the combined allocation toward the optimum, and whether disagreement precedes a change beyond volatility and change-point detection, has not been measured where the change time is known.</dd>
+<dt>G3.</dt><dd><b>No predictive, falsifiable account of when adapting pays.</b> Existing work shows that adaptive rules sometimes help and sometimes hurt. A boundary computed in advance and tested on fresh data across several rule families is missing.</dd>
+</dl>
+
+<h2>4&nbsp;&nbsp;Research Questions and Hypotheses</h2>
+<h3>4.1&nbsp;&nbsp;Questions and hypotheses</h3>
+<dl>
+<dt>RQ1.</dt><dd><b>Adaptation after shocks.</b> How close do adaptive policies stay to the optimal policy, and how quickly do they return to it after a controlled shock?<br><b>H1.</b> Policies differ in post-shock behaviour (adaptation latency). Policies that maintain an explicit belief over regimes adapt faster than policies relying on rolling-window estimates.</dd>
+<dt>RQ2.</dt><dd><b>Allocation.</b> Does an allocator that uses only observable signals produce a combined allocation closer to the optimum, with smaller crash-window losses, than its best member?<br><b>H2.</b> Under partial observability, uncertainty-weighted, exponentially weighted and disagreement-gated allocators achieve higher expected log growth and lower crash-window CVaR than equal weighting and the best single policy.</dd>
+<dt>RQ3.</dt><dd><b>Early warning.</b> Does inter-policy disagreement rise before deterioration, and does it carry information beyond standard detectors?<br><b>H3.</b> A rise in disagreement gives an earlier and better signal of a change than rolling volatility and CUSUM, measured by AUROC and by incremental value in a logistic alarm.</dd>
+<dt>RQ4.</dt><dd><b>When adapting pays.</b> In markets with two hidden regimes, is the sign of an adaptive policy&rsquo;s gain over the best fixed allocation predictable from the regimes&rsquo; Sharpe-ratio gap <i>d</i> and expected duration &tau;?<br><b>H4.</b> A boundary in (<i>d</i>, &tau;), computed in advance, predicts where adapting wins and where it loses. Without position limits, a flat estimation window can pay only if <i>d</i>&sup2;&tau; exceeds about 13.4 and an exponentially weighted rule only if it exceeds about 4; with limits, the boundary is computed numerically. We test (a) the rule the boundary is computed for, (b) rule families it is not computed for, and (c) that equal-weight averaging costs most where adapting pays most.</dd>
+</dl>
+<h3>4.2&nbsp;&nbsp;Operational definitions</h3>
+<p>For policy <i>i</i> at time <i>t</i>, let &pi;<sup>i</sup><sub>t</sub> be its risky allocation and &pi;*<sub>t</sub> the information-matched optimum. Let &tau;<sub>s</sub> be the shock time and <i>T</i> the horizon.</p>
+<table class="defs">
+<tr><td>Decision score:</td><td><i>g</i><sup>i</sup><sub>t</sub> = &pi;<sup>i</sup><sub>t</sub>(&mu;<sub>t</sub> &minus; r) &minus; &frac12;(&pi;<sup>i</sup><sub>t</sub>)&sup2;&sigma;&sup2;<sub>t</sub> &nbsp;(exact expected log growth given the true state)</td></tr>
+<tr><td>Regret:</td><td><i>R</i><sup>i</sup> = (1/T) &Sigma;<sub>t</sub> (<i>g</i>*<sub>t</sub> &minus; <i>g</i><sup>i</sup><sub>t</sub>), against each oracle</td></tr>
+<tr><td>Policy error:</td><td><i>e</i><sup>i</sup><sub>t</sub> = |&pi;<sup>i</sup><sub>t</sub> &minus; &pi;*<sub>t</sub>|</td></tr>
+<tr><td>Adaptation latency:</td><td><i>L</i><sup>i</sup> = first <i>s</i> &ge; 0 with <i>e</i><sup>i</sup><sub>&tau;<sub>s</sub>+u</sub> &le; &epsilon; for all <i>u</i> in [<i>s</i>, <i>s</i>+<i>k</i>]</td></tr>
+<tr><td>Disagreement:</td><td><i>D</i><sub>t</sub> = (1/N) &Sigma;<sub>i</sub> |&pi;<sup>i</sup><sub>t</sub> &minus; &pi;&#772;<sub>t</sub>|</td></tr>
+<tr><td>Gain over fixed mix:</td><td>&Delta;<sup>i</sup> = mean expected log growth of policy <i>i</i> minus that of the best constant allocation</td></tr>
+</table>
+<p>Scoring by exact expected log growth integrates out the return noise of each step, so the score has far lower variance than realised returns while agreeing with them on average. Crash-window risk is measured by CVaR<sub>95</sub> of returns; realised return and turnover are reported as secondary metrics. Early-warning quality is measured by AUROC for detecting a change within <i>h</i> steps. Confidence intervals use the paired bootstrap across paths [29].</p>
+<p>The allocators form &pi;<sup>E</sup><sub>t</sub> = <i>s</i>(<i>D</i><sub>t</sub>) &Sigma;<sub>i</sub> <i>w</i><sup>i</sup><sub>t</sub>&pi;<sup>i</sup><sub>t</sub>, with weights equal, inversely proportional to estimation uncertainty, or exponential in realised utility losses [28], and an exposure scale <i>s</i>(&middot;) &isin; [0, 1] that falls as disagreement rises. The oracles are used only for evaluation, never as inputs.</p>
+<h3>4.3&nbsp;&nbsp;Study design</h3>
+<table>
+<tr><th style="width:22%">Component</th><th>Planned configurations</th></tr>
+<tr><td>Environments</td><td>E0 constant GBM (&mu; = 8%, &sigma; = 20%, r = 3%) &middot; E1 scheduled shocks: drift drop, volatility doubling, &minus;10% jump, crash, and crashes preceded by a slow precursor &middot; E2 hidden bull/bear regime switching, in drift only (E2a) and in drift and volatility (E2b) &middot; E3 E2b with regime-dependent jumps &middot; E4 stochastic volatility (CIR-type, discretised so the exact filter applies) &middot; H4 grid: 25 two-regime markets over five values each of <i>d</i> and &tau;</td></tr>
+<tr><td>Oracles</td><td>Full-information optimum; information-matched optimum (exact forward filter with the true model)</td></tr>
+<tr><td>Policies</td><td>Fixed mix; rolling-window Merton; online HMM; volatility targeting; trend following (moving averages); Bayesian online change-point detection</td></tr>
+<tr><td>Allocators</td><td>Equal weight; inverse uncertainty; exponential weights on realised utility; disagreement-gated exposure</td></tr>
+<tr><td>Investor</td><td>One risky asset, log utility, allocation constrained to [0, 1.5], daily rebalancing, prices only</td></tr>
+<tr><td>Protocol</td><td>Each hypothesis, metric and pass rule recorded in a dated decision log before its test data are used [30]; disjoint random-seed splits for training, validation, development and testing, each test split used once; equal tuning budget for every policy family; configuration hashes on all final runs</td></tr>
+<tr><td>Repetitions</td><td>Hundreds to thousands of Monte Carlo paths per market, with paired bootstrap confidence intervals throughout</td></tr>
+</table>
+<p>Performance tiers are assigned per market from pairwise comparisons with confidence intervals; we avoid a single weighted composite score, since its weights would be arbitrary.</p>
+
+<h2>5&nbsp;&nbsp;Expected Outcomes</h2>
+<dl>
+<dt>O1.</dt><dd><b>Simulator.</b> An open Python environment generating markets E0&ndash;E4 and the H4 grid with scheduled shocks, computing both oracles at every step.</dd>
+<dt>O2.</dt><dd><b>Policy and evaluation framework.</b> A common interface shared by all policies and allocators, and an evaluation module computing the metrics of Section 4.2 with bootstrap intervals.</dd>
+<dt>O3.</dt><dd><b>Decision-quality benchmark.</b> Ranked results for every price-only policy by market, with tiers derived from the data.</dd>
+<dt>O4.</dt><dd><b>Empirical answers to H1&ndash;H4.</b> In particular, a measured map of where adapting beats a fixed allocation, and a test of whether disagreement adds information beyond volatility and CUSUM. Negative results are reportable findings.</dd>
+<dt>O5.</dt><dd><b>Live demonstration.</b> A dashboard showing the optimal allocation, each policy&rsquo;s allocation and score, the allocator&rsquo;s exposure and the disagreement signal as a market evolves.</dd>
+</dl>
+
+<h2>6&nbsp;&nbsp;Contribution</h2>
+<h3>6.1&nbsp;&nbsp;Research contributions</h3>
+<dl>
+<dt>C1.</dt><dd><b>A ground-truth benchmark for adaptive portfolio policies.</b> A comparison of a range of adaptive policies against a known optimal policy under controlled shocks and regimes, with an information-matched oracle that separates what was unknowable from what a policy lost.</dd>
+<dt>C2.</dt><dd><b>A predictive boundary for when adapting pays.</b> A boundary in regime size and persistence, computed in advance and tested out of sample on several rule families, including the effect of position limits.</dd>
+<dt>C3.</dt><dd><b>Allocators and disagreement evaluated against the optimum.</b> A controlled test of whether observable-signal allocators move the combined allocation toward the optimum, and of whether disagreement warns of change beyond standard detectors.</dd>
+</dl>
+<h3>6.2&nbsp;&nbsp;Planned outputs</h3>
+<ul>
+<li>A research paper reporting C1&ndash;C3, suitable for quantitative finance venues such as the International Conference on Quantitative Risk and Decision-making (QRD) and the SoFiE annual conference, and for benchmark tracks at machine-learning conferences.</li>
+<li>Open-source release of the simulator, policies, allocators and evaluation code, so that new policies can be scored on the benchmark.</li>
+<li>An interactive demonstration of decision quality versus realised performance, for teaching and presentation.</li>
+</ul>
+
+<h2>References</h2>
+<div class="refs"><p>[1] R. C. Merton, &ldquo;On estimating the expected return on the market,&rdquo; <i>J. Financ. Econ.</i>, 8(4), 323&ndash;361, 1980.</p><p>[2] R. C. Merton, &ldquo;Lifetime portfolio selection under uncertainty: the continuous-time case,&rdquo; <i>Rev. Econ. Stat.</i>, 51(3), 247&ndash;257, 1969.</p><p>[3] R. C. Merton, &ldquo;Optimum consumption and portfolio rules in a continuous-time model,&rdquo; <i>J. Econ. Theory</i>, 3(4), 373&ndash;413, 1971.</p><p>[4] V. DeMiguel, L. Garlappi and R. Uppal, &ldquo;Optimal versus naive diversification: how inefficient is the 1/N portfolio strategy?&rdquo; <i>Rev. Financ. Stud.</i>, 22(5), 1915&ndash;1953, 2009.</p><p>[5] R. Jagannathan and T. Ma, &ldquo;Risk reduction in large portfolios: why imposing the wrong constraints helps,&rdquo; <i>J. Finance</i>, 58(4), 1651&ndash;1683, 2003.</p><p>[6] J. L. Kelly, &ldquo;A new interpretation of information rate,&rdquo; <i>Bell Syst. Tech. J.</i>, 35(4), 917&ndash;926, 1956.</p><p>[7] J. Sass and U. G. Haussmann, &ldquo;Optimizing the terminal wealth under partial information: the drift process as a continuous time Markov chain,&rdquo; <i>Finance Stoch.</i>, 8(4), 553&ndash;577, 2004.</p><p>[8] J. Sass, &ldquo;Utility maximization with convex constraints and partial information,&rdquo; <i>Acta Appl. Math.</i>, 97, 2007.</p><p>[9] J. D. Hamilton, &ldquo;A new approach to the economic analysis of nonstationary time series and the business cycle,&rdquo; <i>Econometrica</i>, 57(2), 357&ndash;384, 1989.</p><p>[10] L. R. Rabiner, &ldquo;A tutorial on hidden Markov models and selected applications in speech recognition,&rdquo; <i>Proc. IEEE</i>, 77(2), 257&ndash;286, 1989.</p><p>[11] J. C. Cox, J. E. Ingersoll and S. A. Ross, &ldquo;A theory of the term structure of interest rates,&rdquo; <i>Econometrica</i>, 53(2), 385&ndash;407, 1985.</p><p>[12] A. Bel Hadj Ayed, G. Loeper, S. El Aoud and F. Abergel, &ldquo;Performance analysis of the optimal strategy under partial information,&rdquo; arXiv:1510.03596, 2015.</p><p>[13] J. M. Maheu, T. H. McCurdy and Y. Song, &ldquo;Components of bull and bear markets: bull corrections and bear rallies,&rdquo; <i>J. Bus. Econ. Stat.</i>, 30(3), 391&ndash;403, 2012.</p><p>[14] A. Ang and G. Bekaert, &ldquo;International asset allocation with regime shifts,&rdquo; <i>Rev. Financ. Stud.</i>, 15(4), 1137&ndash;1187, 2002.</p><p>[15] J. Tu, &ldquo;Is regime switching in stock returns important in portfolio decisions?&rdquo; <i>Manage. Sci.</i>, 56(7), 1198&ndash;1215, 2010.</p><p>[16] M. H. Pesaran and A. Timmermann, &ldquo;Selection of estimation window in the presence of breaks,&rdquo; <i>J. Econometrics</i>, 137(1), 134&ndash;161, 2007.</p><p>[17] T. J. Moskowitz, Y. H. Ooi and L. H. Pedersen, &ldquo;Time series momentum,&rdquo; <i>J. Financ. Econ.</i>, 104(2), 228&ndash;250, 2012.</p><p>[18] A. Moreira and T. Muir, &ldquo;Volatility-managed portfolios,&rdquo; <i>J. Finance</i>, 72(4), 1611&ndash;1644, 2017.</p><p>[19] R. P. Adams and D. J. C. MacKay, &ldquo;Bayesian online changepoint detection,&rdquo; arXiv:0710.3742, 2007.</p><p>[20] E. S. Page, &ldquo;Continuous inspection schemes,&rdquo; <i>Biometrika</i>, 41(1/2), 100&ndash;115, 1954.</p><p>[21] C. Blanchet-Scalliet, A. Diop, R. Gibson, D. Talay and E. Tanr&eacute;, &ldquo;Technical analysis techniques versus mathematical models: boundaries of their validity domains,&rdquo; in <i>Monte Carlo and Quasi-Monte Carlo Methods 2004</i>, Springer, 2006.</p><p>[22] C. Blanchet-Scalliet, A. Diop, R. Gibson, D. Talay and E. Tanr&eacute;, &ldquo;Technical analysis compared to mathematical models based methods under parameters mis-specification,&rdquo; <i>J. Bank. Finance</i>, 31(5), 1351&ndash;1373, 2007.</p><p>[23] A. Bel Hadj Ayed, G. Loeper and F. Abergel, &ldquo;Robustness of mathematical models and technical analysis strategies,&rdquo; arXiv:1605.00173, 2016.</p><p>[24] V. Zakamulin and J. Giner, &ldquo;Optimal trend-following rules in two-state regime-switching models,&rdquo; <i>J. Asset Manag.</i>, 25(4), 327&ndash;348, 2024.</p><p>[25] J. M. Bates and C. W. J. Granger, &ldquo;The combination of forecasts,&rdquo; <i>Oper. Res. Q.</i>, 20(4), 451&ndash;468, 1969.</p><p>[26] A. Timmermann, &ldquo;Forecast combinations,&rdquo; in <i>Handbook of Economic Forecasting</i>, vol. 1, 135&ndash;196, Elsevier, 2006.</p><p>[27] J. Tu and G. Zhou, &ldquo;Markowitz meets Talmud: a combination of sophisticated and naive diversification strategies,&rdquo; <i>J. Financ. Econ.</i>, 99(1), 204&ndash;215, 2011.</p><p>[28] Y. Freund and R. E. Schapire, &ldquo;A decision-theoretic generalization of on-line learning and an application to boosting,&rdquo; <i>J. Comput. Syst. Sci.</i>, 55(1), 119&ndash;139, 1997.</p><p>[29] B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>, Chapman &amp; Hall, 1993.</p><p>[30] B. A. Nosek, C. R. Ebersole, A. C. DeHaven and D. T. Mellor, &ldquo;The preregistration revolution,&rdquo; <i>Proc. Natl. Acad. Sci.</i>, 115(11), 2600&ndash;2606, 2018.</p></div>
+</body></html>
