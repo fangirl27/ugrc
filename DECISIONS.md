@@ -1517,3 +1517,36 @@ package; the chart library is the Plotly copy already installed). It shows the p
 information-matched allocations, every agent's allocation and its distance from the full-information oracle, the EW exposure and
 the disagreement (population standard deviation of the agents' allocations), with play, pause, speed, market choice and buttons
 that trigger live shocks. It is a demonstration; nothing it shows is a result.
+
+**D-092 (2026-12-09) Robustness of the H4 boundary: fat-tailed noise and unequal regime lengths. Written before any run of these
+markets.**
+
+Why. The H4 map was computed for rolling Merton in the very market family it was tested in, so H4a partly checks our own
+calculation. H4b (trend, BOCPD) was independent of the calculation but not of the market model. This test asks whether the
+boundary is a property of the signal-to-noise ratio, or of the particular simulator.
+
+1. **Markets** (`src/bench/boundary_robust.py`, `configs/boundary_robust.yaml`). Two new families of the same 25 (d, tau) cells:
+   - **fat**: the H4 markets with Student-t return noise, 4 degrees of freedom, scaled to variance 1 (same regime paths as H4
+     for the same path index). Prediction: the H4 map, unchanged.
+   - **unequal**: bull regimes last 1.5 tau and bear regimes 0.5 tau. The regime drifts are moved so the long-run mean drift
+     stays 8% and the gap stays d sigma, so the best constant allocation is 1.25 as in H4. Prediction recomputed by
+     `predict_general`: the same formula as H4 (clipped normal estimate, best window of the H4 grid), with the distribution
+     of the window average taken from 200,000 simulated regime-chain windows per end state (seed 92; no prices simulated).
+     For equal lengths this reproduces the H4 map to within 0.0007 a year (the small gap is daily versus continuous time).
+     The unequal map moves the boundary: e.g. (d, tau) = (1, 2) and (1.5, 0.5) change from "win" to "lose".
+2. **Agents.** Rolling Merton, trend and BOCPD at their H4 settings for the same (d, tau) (`configs/boundary_selection.yaml`);
+   nothing is re-tuned. HMM and the oracle are not run. Comparison: the best constant allocation of the true model (1.25 in
+   every cell), not tuned.
+3. **Data.** New split `test5`, 1000 paths per market, scoring from day 504 of 2016, used once. Exact expected log growth
+   given the true state, as in H4; paired bootstrap 95% intervals (settings of `configs/metrics.yaml`).
+4. **Deciding markets.** Every cell with |prediction| >= 0.002 (no cell was seen before): fat 16 win and 7 lose, unequal 13 win
+   and 10 lose.
+5. **Pass rule.** Correct = the interval lies wholly on the predicted side of 0. An agent passes a family if it is wrong in at
+   most 1 "win" and at most 1 "lose" market. Family verdict: supported if all three agents pass, partly supported if 1 or 2,
+   not supported if none. Reported, not part of a verdict: correlation and mean absolute error between prediction and result.
+6. **Procedure.** `scripts/run_boundary_robust.py` refuses to run on an uncommitted checkout, refuses changed code during a run,
+   and refuses a second run. No dev run of the verdict: the code was only checked on dev for timing and noise statistics.
+   Whatever the result, it is reported.
+7. **Practice run (added 2026-12-09, before it).** One practice run on 250 `dev` paths per market (`--dev`), before the code is
+   committed, to see that everything runs end to end. Its verdicts do not count and nothing in sections 1 to 5 may be changed
+   because of it; any change would need a new entry saying why.

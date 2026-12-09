@@ -1,0 +1,25 @@
+# Robustness of the H4 boundary (D-092). Written before any run of these markets.
+name: boundary_robust_v1
+split: test5                      # fresh seeds, used once
+paths: 1000                       # per market and agent
+fat: {dof: 4}                     # Student-t return noise, scaled to variance 1
+unequal: {bull: 1.5, bear: 0.5}   # regime lengths as multiples of tau (ratio 3, mean tau)
+prediction_paths: 200000          # regime-chain windows per end state, for the unequal prediction
+prediction_seed: 92
+too_close: 0.002                  # |prediction| below this: never used for a verdict (as in H4)
+rules: {misses: 1}                # an agent passes a family if it is wrong in at most 1 win and at most 1 lose market
+# Predicted gain of rolling Merton over the best constant allocation, per year. Rows: gaps d. Columns: durations tau.
+prediction:
+  fat:                            # the H4 map, unchanged (configs/boundary.yaml)
+    - [-0.0127, -0.0121, -0.0109, -0.0090, -0.0070]
+    - [-0.0089, -0.0059, -0.0018,  0.0037,  0.0105]
+    - [-0.0011,  0.0055,  0.0137,  0.0241,  0.0360]
+    - [ 0.0095,  0.0209,  0.0342,  0.0497,  0.0670]
+    - [ 0.0392,  0.0623,  0.0858,  0.1102,  0.1375]
+  unequal:                        # computed by boundary_robust.predict_unequal before any run
+    - [-0.0130, -0.0126, -0.0119, -0.0107, -0.0091]
+    - [-0.0113, -0.0091, -0.0062, -0.0023,  0.0026]
+    - [-0.0060, -0.0016,  0.0040,  0.0111,  0.0198]
+    - [ 0.0014,  0.0085,  0.0172,  0.0276,  0.0401]
+    - [ 0.0219,  0.0351,  0.0505,  0.0693,  0.0874]
+
