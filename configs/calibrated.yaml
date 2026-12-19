@@ -1,0 +1,28 @@
+# H4 in markets calibrated to 24 real indices (D-093). Written before any data was downloaded or any run.
+name: calibrated_v1
+source: yfinance                  # Yahoo Finance daily closes, version recorded in the manifest
+tickers:
+  us: ["^GSPC", "^DJI", "^IXIC", "^RUT"]
+  india: ["^NSEI", "^BSESN"]
+  europe: ["^FTSE", "^GDAXI", "^FCHI", "^STOXX50E", "^AEX", "^IBEX", "^SSMI"]
+  asia_pacific: ["^N225", "^HSI", "^KS11", "^TWII", "000001.SS", "^STI", "^JKSE", "^AXJO"]
+  americas: ["^GSPTSE", "^BVSP", "^MXX"]
+risk_free: "^IRX"                 # 13-week US T-bill, annual percent; daily rate = value / 100 / 252, previous quote carried forward
+start: "1960-01-04"               # first ^IRX date; each series starts at the later of this and its own first date
+end: "2026-12-18"                 # last day included
+fit:                              # 2-state Gaussian HMM, a separate variance per regime (bench.filters.baum_welch)
+  starts: [0.002, 0.005, 0.01, 0.02, 0.05]   # switch probabilities; each with an initial daily drift gap of 0.05 and 0.2 daily volatilities
+  gaps: [0.05, 0.2]
+  kappa: 1.0
+  var_floor_frac: 0.1
+  n_iter: 500
+markets:
+  r: 0.03
+  n_steps: 2016
+  burn_in: 504
+split: calib                      # fresh seeds, used once
+paths: 1000
+prediction_paths: 200000          # regime-chain windows per end state
+prediction_seed: 93
+too_close: 0.002                  # |prediction| below this: not a deciding market (as in H4)
+rules: {min_correct_share: 0.75, min_side: 3}

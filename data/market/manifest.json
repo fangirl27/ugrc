@@ -1,0 +1,240 @@
+{
+  "decision": "D-093",
+  "config": "configs/calibrated.yaml",
+  "file": "data/market/prices.parquet",
+  "sha256": "6f73f346b179628bbaee1d616faa8edbdad086f30def20c9229b7813fcbc31a5",
+  "rows": 242807,
+  "source": "Yahoo Finance via yfinance",
+  "yfinance": "0.2.65",
+  "pandas": "2.2.3",
+  "downloaded_at": "2026-12-19T07:17:08+00:00",
+  "start": "1960-01-04",
+  "end": "2026-12-18",
+  "tickers": {
+    "^GSPC": {
+      "downloaded_rows": 16853,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 16853,
+      "first": "1960-01-04",
+      "last": "2026-12-18",
+      "years": 66.95
+    },
+    "^DJI": {
+      "downloaded_rows": 8804,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 8804,
+      "first": "1992-01-02",
+      "last": "2026-12-18",
+      "years": 34.96
+    },
+    "^IXIC": {
+      "downloaded_rows": 14086,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 14086,
+      "first": "1971-02-05",
+      "last": "2026-12-18",
+      "years": 55.87
+    },
+    "^RUT": {
+      "downloaded_rows": 9894,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 9894,
+      "first": "1987-09-10",
+      "last": "2026-12-18",
+      "years": 39.27
+    },
+    "^NSEI": {
+      "downloaded_rows": 4724,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 4724,
+      "first": "2007-09-17",
+      "last": "2026-12-18",
+      "years": 19.25
+    },
+    "^BSESN": {
+      "downloaded_rows": 7259,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 7259,
+      "first": "1997-07-01",
+      "last": "2026-12-18",
+      "years": 29.46
+    },
+    "^FTSE": {
+      "downloaded_rows": 10855,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 10855,
+      "first": "1984-01-03",
+      "last": "2026-12-18",
+      "years": 42.96
+    },
+    "^GDAXI": {
+      "downloaded_rows": 9857,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 9857,
+      "first": "1987-12-30",
+      "last": "2026-12-18",
+      "years": 38.97
+    },
+    "^FCHI": {
+      "downloaded_rows": 9349,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 9349,
+      "first": "1990-03-01",
+      "last": "2026-12-18",
+      "years": 36.8
+    },
+    "^STOXX50E": {
+      "downloaded_rows": 4946,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 4946,
+      "first": "2007-03-30",
+      "last": "2026-12-18",
+      "years": 19.72
+    },
+    "^AEX": {
+      "downloaded_rows": 8725,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 8725,
+      "first": "1992-10-12",
+      "last": "2026-12-18",
+      "years": 34.18
+    },
+    "^IBEX": {
+      "downloaded_rows": 8476,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 8476,
+      "first": "1993-07-12",
+      "last": "2026-12-18",
+      "years": 33.43
+    },
+    "^SSMI": {
+      "downloaded_rows": 9069,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 9069,
+      "first": "1990-11-09",
+      "last": "2026-12-18",
+      "years": 36.11
+    },
+    "^N225": {
+      "downloaded_rows": 15230,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 15230,
+      "first": "1965-01-05",
+      "last": "2026-12-18",
+      "years": 61.95
+    },
+    "^HSI": {
+      "downloaded_rows": 9865,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 9865,
+      "first": "1986-12-31",
+      "last": "2026-12-18",
+      "years": 39.96
+    },
+    "^KS11": {
+      "downloaded_rows": 7390,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 7390,
+      "first": "1996-12-11",
+      "last": "2026-12-18",
+      "years": 30.02
+    },
+    "^TWII": {
+      "downloaded_rows": 7221,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 7221,
+      "first": "1997-07-02",
+      "last": "2026-12-18",
+      "years": 29.46
+    },
+    "000001.SS": {
+      "downloaded_rows": 7139,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 7139,
+      "first": "1997-07-02",
+      "last": "2026-12-18",
+      "years": 29.46
+    },
+    "^STI": {
+      "downloaded_rows": 9742,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 9742,
+      "first": "1987-12-28",
+      "last": "2026-12-18",
+      "years": 38.97
+    },
+    "^JKSE": {
+      "downloaded_rows": 8937,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 8937,
+      "first": "1990-04-06",
+      "last": "2026-12-18",
+      "years": 36.7
+    },
+    "^AXJO": {
+      "downloaded_rows": 8616,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 8616,
+      "first": "1992-11-23",
+      "last": "2026-12-18",
+      "years": 34.07
+    },
+    "^GSPTSE": {
+      "downloaded_rows": 11921,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 11921,
+      "first": "1979-06-29",
+      "last": "2026-12-18",
+      "years": 47.47
+    },
+    "^BVSP": {
+      "downloaded_rows": 8335,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 8335,
+      "first": "1993-04-27",
+      "last": "2026-12-18",
+      "years": 33.64
+    },
+    "^MXX": {
+      "downloaded_rows": 8794,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 0,
+      "days": 8794,
+      "first": "1991-11-08",
+      "last": "2026-12-18",
+      "years": 35.11
+    },
+    "^IRX": {
+      "downloaded_rows": 16727,
+      "dropped_duplicate_dates": 0,
+      "dropped_missing_or_nonpositive": 7,
+      "days": 16720,
+      "first": "1960-01-04",
+      "last": "2026-12-18",
+      "years": 66.95
+    }
+  }
+}
