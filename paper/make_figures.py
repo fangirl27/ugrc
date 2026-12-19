@@ -275,11 +275,62 @@ def fig_e34():
     save(fig, "fig7_e34")
 
 
+# ---------------------------------------------------------------- Figure 8: markets calibrated to 24 real indices (D-093)
+def fig_calib():
+    from bench import boundary as bd
+    cal = yaml.safe_load(open(ROOT / "configs" / "calibrated_markets.yaml"))["markets"]
+    g = pd.read_csv(ROOT / "evals" / "calibrated_final" / "gains.csv")
+    fig, (a, b) = plt.subplots(2, 1, figsize=(COL1, 4.9), gridspec_kw={"height_ratios": [1, 1.05], "hspace": 0.42})
+    # (a) the indices on the H4 map, with the H4 zero line (average Sharpe ratio 0.25, equal regime lengths)
+    tau, d = np.geomspace(0.06, 5, 50), np.geomspace(0.2, 8, 50)
+    m = bd.market_config(bd.CELLS[0]).market
+    mean, top = (bd.CFG["markets"]["mean_drift"] - m.r) / m.sigma, 1.5 * m.sigma
+    G = np.array([[max(bd.predicted_gain(di, ti, W / 252, mean, top) for W in bd.GRID["rolling_merton"]) for ti in tau]
+                  for di in d])
+    a.contour(tau, d, G, levels=[0.0], colors=INK2, linewidths=0.9)
+    a.text(1.6, 1.25, "H4 boundary", fontsize=7, color=INK2, rotation=-9)
+    col = {"win": BLUE, "lose": ORANGE, None: MUTED}
+    for t, c in cal.items():
+        s = "win" if c["prediction"] >= 0.002 else "lose" if c["prediction"] <= -0.002 else None
+        a.scatter(c["tau"], c["d"], s=13, color=col[s], edgecolor="white", linewidth=0.5, zorder=3)
+    names = {"^GSPC": "S&P 500", "^NSEI": "Nifty 50", "^TWII": "Taiwan", "^GSPTSE": "TSX", "000001.SS": "Shanghai",
+             "^MXX": "Mexico"}
+    off = {"^GSPC": (40, 4), "^NSEI": (30, -10), "^TWII": (-42, 14), "^GSPTSE": (-40, 8), "000001.SS": (14, -2),
+           "^MXX": (22, -6)}
+    for t, lab in names.items():
+        a.annotate(lab, (cal[t]["tau"], cal[t]["d"]), xytext=off[t], textcoords="offset points", fontsize=6.5,
+                   color=INK2, va="center", arrowprops={"arrowstyle": "-", "color": MUTED, "lw": 0.5, "shrinkA": 1,
+                                                       "shrinkB": 2})
+    for c_, lab in ((BLUE, "predicted win"), (ORANGE, "predicted lose"), (MUTED, "too close")):
+        a.scatter([], [], s=13, color=c_, label=lab)
+    a.set(xscale="log", yscale="log", xlim=(0.06, 5), ylim=(0.2, 8), xlabel=r"mean regime length $\tau$ (years)",
+          ylabel=r"Sharpe-ratio gap $d$")
+    a.legend(loc="upper right", handletextpad=0.2, borderaxespad=0.2)
+    a.set_title("(a) 24 calibrated markets on the H4 map", loc="left")
+    # (b) predicted against measured gain
+    for f, lab, mk, c_ in (("rolling_merton", "rolling Merton", "o", BLUE), ("trend", "trend", "s", ORANGE),
+                           ("bocpd", "BOCPD", "^", AQUA)):
+        x = g[g.policy == f]
+        b.scatter(x.prediction, x["diff"], s=10, marker=mk, color=c_, edgecolor="white", linewidth=0.4, label=lab, zorder=3)
+    lim = [-0.16, 0.045]
+    b.plot(lim, lim, color=MUTED, lw=0.8, ls="--", zorder=1)
+    b.axhline(0, color="#9a9a9a", lw=0.6)
+    b.axvline(0, color="#9a9a9a", lw=0.6)
+    b.set(xlim=[-0.06, 0.02], ylim=lim, xlabel="predicted gain per year", ylabel="measured gain per year")
+    b.xaxis.set_major_formatter(PCT)
+    b.yaxis.set_major_formatter(PCT)
+    b.text(-0.058, 0.03, "measured > predicted", fontsize=6.5, color=INK2)
+    b.legend(loc="lower right", handletextpad=0.2)
+    b.set_title("(b) predicted against measured gain over the fixed allocation", loc="left")
+    save(fig, "fig8_calib")
+
+
 if __name__ == "__main__":
     fig_map()
     fig_pred()
     fig_avg()
     fig_h3()
     fig_e34()
+    fig_calib()
     print("path figure: dev path", fig_path())
     print(sorted(p.name for p in OUT.iterdir()))

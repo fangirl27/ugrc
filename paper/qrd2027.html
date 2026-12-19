@@ -434,12 +434,55 @@ the bottom (tiers 17 and 16) in E0 and E2a, where holding a lot pays. Single lea
 <i>test2</i> market. The two measures disagree: in E2b, trend is tier 1 for decision quality and tier 11 for outcome, because
 growth barely punishes small misses and punishes large ones heavily (the flat top of (1)).</p>
 
+<h3>6.7 Markets calibrated to real indices</h3>
+<p>The H4 markets were chosen by us. To test the boundary where real markets lie, we fitted a two-regime model with a separate
+volatility in each regime [@maheu12] to the daily excess returns of 24 equity indices (United States, India, Europe,
+Asia-Pacific and the Americas; Yahoo Finance closes, 1960 or the first available date to December 2026, over the 13-week US
+Treasury bill). A single history is far too short to score an agent, so each fit only sets the parameters of a simulated market,
+in which the answer is again known; this is a calibrated simulation, not a test on real returns. Every index splits into a calm
+regime (volatility 10&ndash;17%) and a turbulent one (26&ndash;48%; Bovespa 22% and 62%), each lasting from two weeks to six months, so the real markets
+sit close to the H4 boundary (Fig.&nbsp;8a). The gain predicted by the formula of Section&nbsp;6.4, with each market's own average
+Sharpe ratio, pooled volatility and unequal regime lengths, made 9 markets &ldquo;win&rdquo;, 12 &ldquo;lose&rdquo; and 3 too
+close. With the H4 settings of the nearest H4 market and nothing tuned, each agent ran on 1,000 fresh paths per market, once; an
+agent passed if at least 75% of its deciding markets were correct in the sense of Section&nbsp;6.4. Rules and data were fixed
+before the run.</p>
+
+<div class="tbl">
+<div class="tcap"><b>Table 4.</b> Calibrated markets: correct calls (21 deciding markets: 9 win, 12 lose).</div>
+<table>
+<thead><tr><th>Agent</th><th class="n">Win</th><th class="n">Lose</th><th class="n">Corr.</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>rolling Merton</td><td class="n">9/9</td><td class="n">7/12</td><td class="n">0.92</td><td class="ok">supported</td></tr>
+<tr><td>trend</td><td class="n">9/9</td><td class="n">5/12</td><td class="n">0.91</td><td>not supported</td></tr>
+<tr><td>BOCPD</td><td class="n">9/9</td><td class="n">5/12</td><td class="n">0.89</td><td>not supported</td></tr>
+</tbody></table>
+</div>
+
+<p><b>The boundary holds in one direction.</b> Every &ldquo;win&rdquo; call was right for all three agents (gains of 0.7 to 3.6% a
+year), and so were the clearly &ldquo;lose&rdquo; markets with a high average Sharpe ratio, such as the Nifty 50, Shanghai and
+Mexico, where staying invested is hard to beat. All misses lie on one side: in markets predicted to lose a little (0.3 to 1.7% a
+year), including the S&amp;P&nbsp;500, Nasdaq and DAX, the agents gained instead or broke even. The measured gain exceeds the
+prediction by a median of 0.5% a year for rolling Merton and 1.0&ndash;1.3% for trend and BOCPD (Fig.&nbsp;8b), so rolling
+Merton passes the rule and the two faster agents do not. A likely reason is that the formula counts only the drift signal and
+replaces the two volatilities by one, while a jump in volatility is easy to detect and lets an agent cut its position in
+turbulent spells; faster agents gain more from this. Where adapting pays, the agents capture 7&ndash;26% of the
+information-matched oracle's gain, and the equal-weight average is again worse than the best single agent, in 23 of 24
+markets.</p>
+
+<figure>
+<img src="figures/fig8_calib.svg" alt="Calibrated markets on the H4 map, and predicted against measured gain">
+<figcaption><b>Fig. 8.</b> (a) The 24 calibrated markets on the H4 map (<i>d</i>: drift gap over pooled volatility); colour: each
+market's own prediction. The line is the H4 boundary for an average Sharpe ratio of 0.25 and equal regime lengths. (b) Predicted
+against measured gain over the best fixed allocation, 1,000 paths per market; dashed: equality. Bottom left: Bovespa.</figcaption>
+</figure>
+
 <h2>7. Discussion</h2>
 <p>One mechanism explains the results: the signal adaptive agents chase is weak relative to the noise. Where it is weak, estimation
 error dominates, agents swing between their limits, their disagreement mostly reflects noise and volatility, and averaging helps only
 because it cancels noise. Where it is strong and lasting, adapting pays by a predictable amount, smoother rules capture most of it,
 and mixing in weaker members costs return. The boundary between the two regions can be computed in advance, and agents it was not
-computed for respect it.</p>
+computed for respect it in the H4 markets; in markets calibrated to real indices, whose regimes differ in volatility, they do
+better than it predicts near the boundary.</p>
 <p>Three practical lessons follow. First, an adaptive allocation needs a regime difference that is large <i>and</i> lasting; at a
 Sharpe-ratio gap of 1 regimes must last several years. Second, position limits matter: they move the boundary in favour of adapting.
 Third, averaging is a remedy for noise, not a way to find signal, so ensembles of adaptive agents should drop weak members where the
@@ -454,7 +497,9 @@ ratio. E4 has no leverage effect. Settings were chosen with the true score, an a
 worse. The H4 question was formulated after the H2 and H3 results were known, though tested under rules fixed before its fresh test
 set was drawn. The H2 and H3 test split was re-evaluated after implementation corrections, so those figures are not a first look at
 untouched data; the diversity follow-up (<i>test2</i>), H4 (<i>test3</i>) and E3/E4 (<i>test4</i>) each used a fresh split once.
-H4a is close to a check of the calculation, since rolling Merton is the rule it describes; the weight of evidence is in H4b and H4c.</p>
+H4a is close to a check of the calculation, since rolling Merton is the rule it describes; the weight of evidence is in H4b and H4c.
+The calibrated markets of Section&nbsp;6.7 use price indices without dividends, one US interest rate for every currency, and local
+nominal returns that include high-inflation years (Bovespa from 1993).</p>
 
 <h2>9. Reproducibility</h2>
 <p>All code, configurations, saved results and the decision log are public at <i>github.com/fangirl27/ugrc-bench</i>. Every path has
@@ -465,8 +510,9 @@ demonstration, not a source of results.</p>
 <h2>10. Conclusion</h2>
 <p>A benchmark with an exact answer key turns vague questions about adaptive investing into measurable ones. Uncertainty-aware
 combination and agent disagreement do not help in markets where the signal is weak, and a boundary computed in advance predicts
-where adapting starts to pay, in sign and size, for agents of several kinds. Future work: several assets and correlation shocks,
-trading costs, unequal regimes, and calibrating the map to estimated bull and bear markets [@maheu12].</p>
+where adapting starts to pay, in sign and size, for agents of several kinds. In markets calibrated to 24 real indices
+the boundary's &ldquo;adapt&rdquo; calls all hold, while near the boundary it is too pessimistic. Future work: a boundary that counts
+volatility timing, several assets and correlation shocks, and trading costs.</p>
 
 <div class="box"><p><b>Declaration of generative AI use.</b> Generative AI tools were used in the research methods, code and
 analysis, and in drafting the text. The authors specified the hypotheses and protocols, reviewed the code and results, and take
