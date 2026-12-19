@@ -1,0 +1,22 @@
+{
+  "split": "test5",
+  "config_hash": "25c43bc4eb781bf1a1dc9a0f242a56888693fa8630e0d6c0c833d5c6922ad979",
+  "code": {
+    "commit": "c54924c989d75f02306bff4620d4ea7094c730b7",
+    "clean": true,
+    "trees": {
+      "src": "9a7a7d7c9a040ca5cc5165493110e6fa4f901b0f",
+      "configs": "d3b23c464316200b873847e3024bdbff6e8652ec",
+      "scripts": "655d493e5fb7adb8d264a08b5c2d6e2add67024e"
+    }
+  },
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "1.26.4",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "bench": "0.1.0"
+  },
+  "created_utc": "20261219T054038Z"
+}
