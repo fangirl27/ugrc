@@ -1,0 +1,56 @@
+{
+  "overall": "partly supported",
+  "agents": {
+    "rolling_merton": {
+      "verdict": "supported",
+      "correct": {
+        "win": 9,
+        "lose": 7
+      },
+      "of": {
+        "win": 9,
+        "lose": 12
+      },
+      "judged_sides": [
+        "win",
+        "lose"
+      ],
+      "corr": 0.9216957754085526,
+      "mean_abs_error": 0.008539333867791708
+    },
+    "trend": {
+      "verdict": "not supported",
+      "correct": {
+        "win": 9,
+        "lose": 5
+      },
+      "of": {
+        "win": 9,
+        "lose": 12
+      },
+      "judged_sides": [
+        "win",
+        "lose"
+      ],
+      "corr": 0.9064825365072948,
+      "mean_abs_error": 0.012861477501372625
+    },
+    "bocpd": {
+      "verdict": "not supported",
+      "correct": {
+        "win": 9,
+        "lose": 5
+      },
+      "of": {
+        "win": 9,
+        "lose": 12
+      },
+      "judged_sides": [
+        "win",
+        "lose"
+      ],
+      "corr": 0.8874031535205126,
+      "mean_abs_error": 0.018076645557300194
+    }
+  }
+}

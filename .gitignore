@@ -25,3 +25,4 @@ evals/*
 
 # Phase 5 file exchange (llm_cache/ is kept in git)
 llm_exchange/
+!evals/calibrated_final/

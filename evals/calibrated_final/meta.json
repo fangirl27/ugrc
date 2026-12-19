@@ -1,0 +1,24 @@
+{
+  "decision": "D-093",
+  "split": "calib",
+  "config_hash": "a99f8f9dea9c65e3c7f9ac7df90ab5b7562097796c92be55b5bdac3476c0d535",
+  "data_sha256": "6f73f346b179628bbaee1d616faa8edbdad086f30def20c9229b7813fcbc31a5",
+  "code": {
+    "commit": "5886676ed000d561ae93edfd742f68bce8deb5cb",
+    "clean": true,
+    "trees": {
+      "src": "4ba500ca2caa5ee3721f6a7193c5147a211ccd5f",
+      "configs": "48f6a1330208ae75cfb52c727d8d63f841dc2e6f",
+      "scripts": "f315c77c1fa5c7cf81b958e8842c417739d268d5"
+    }
+  },
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "1.26.4",
+    "scipy": "1.16.3",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "bench": "0.1.0"
+  },
+  "created_utc": "20261219T084230Z"
+}
