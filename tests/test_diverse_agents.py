@@ -41,8 +41,8 @@ def bocpd(H=126.0, init=21, kappa0=1008.0, alpha0=11.0, recent=21):
 # ---------------------------------------------------------------- splits and config
 def test_test2_is_a_new_key_and_the_old_ones_are_unchanged():
     assert SPLITS == {"train": 0, "val": 1, "test": 2, "dev": 3, "test2": 4, "test3": 5, "test4": 6,
-                      "test5": 7}     # test4: D-089, test5: D-092
-    assert TEST_SPLITS == {"test", "test2", "test3", "test4", "test5"}
+                      "test5": 7, "calib": 8}     # test4: D-089, test5: D-092, calib: D-093
+    assert TEST_SPLITS == {"test", "test2", "test3", "test4", "test5", "calib"}
 
 
 @pytest.mark.parametrize("split", ["test", "test2", "test3"])
