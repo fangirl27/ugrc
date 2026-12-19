@@ -1550,3 +1550,56 @@ boundary is a property of the signal-to-noise ratio, or of the particular simula
 7. **Practice run (added 2026-12-09, before it).** One practice run on 250 `dev` paths per market (`--dev`), before the code is
    committed, to see that everything runs end to end. Its verdicts do not count and nothing in sections 1 to 5 may be changed
    because of it; any change would need a new entry saying why.
+
+**D-093 (2026-12-19) H4 in markets calibrated to 24 real indices. Written before any market data was downloaded for it and
+before any run.**
+
+Why. Every H4 result so far (D-087, D-092) uses markets whose parameters we chose. This test asks whether the boundary
+also holds in markets built to look like real ones: regime parameters estimated from the history of 24 equity indices,
+including the feature D-087 left out, a different volatility in each regime. A single real history has no known
+regimes or best allocation and far too little data to score an agent (the standard error of an estimated Merton
+fraction is about 5 / sqrt(years) at a 20% volatility), so real data is used to set the parameters and the scoring is done on simulated paths, where the
+answer is known. This is a calibrated simulation, not a test on real returns, and is reported as such.
+
+1. **Data** (`scripts/fetch_market_data.py`, `configs/calibrated.yaml`). Daily closes from Yahoo Finance (yfinance) for
+   24 indices, downloaded once and committed with a SHA-256 checksum before any fit:
+   - US: ^GSPC, ^DJI, ^IXIC, ^RUT. India: ^NSEI, ^BSESN. Europe: ^FTSE, ^GDAXI, ^FCHI, ^STOXX50E, ^AEX, ^IBEX, ^SSMI.
+     Asia-Pacific: ^N225, ^HSI, ^KS11, ^TWII, 000001.SS, ^STI, ^JKSE, ^AXJO. Americas: ^GSPTSE, ^BVSP, ^MXX.
+   - Risk-free: ^IRX (13-week US T-bill), daily rate = value / 100 / 252, the previous day's quote carried forward.
+   - Window: from the later of the first date and 1960-01-04 to 2026-12-18. Cleaning: duplicate dates and missing or
+     non-positive closes are dropped; nothing else. Price indices: dividends are not included.
+2. **Calibration (whole history of each index).** A 2-state Gaussian HMM with a separate variance per state is fitted to
+   daily log excess returns (`bench.filters.baum_welch`; kappa 1.0, variance floor 10% of the sample variance as in
+   `configs/agents.yaml`; 10 starts: switch probabilities 0.002, 0.005, 0.01, 0.02, 0.05, each with an initial daily drift
+   gap of 0.05 and 0.2 daily volatilities; best posterior kept). From the fit: excess drift mu_i and volatility sigma_i of
+   each regime, expected lengths 1 / (1 - A_ii). Fitting a variance per regime is required: a one-variance fit on index
+   data explains crash days with a regime of one or two days.
+3. **Markets.** One market per index, E2-type (`RegimeConfig`): regime drifts mu_i + r and volatilities sigma_i from the
+   fit, the fitted expected lengths, r = 0.03, normal returns, 2016 days, scoring from day 504 as in H4, the stationary
+   distribution as p0. New split `calib`, 1000 paths per market, used once.
+4. **Map (descriptive, not part of a verdict).** Each index placed on the H4 map with d = (mu_0 - mu_1) / sigma_pool and
+   tau = mean of the two lengths, sigma_pool = sqrt(stationary mean of sigma_i^2), with the H4 boundary drawn.
+5. **Prediction.** `predict_general` of D-092 with each market's own average Sharpe ratio (stationary mean drift over
+   sigma_pool), limit 1.5 sigma_pool and unequal lengths, at the best window of the H4 rolling-Merton grid (200,000
+   chain windows per end state, seed 93). The formula assumes one volatility and gets sigma_pool, so markets with very
+   different regime volatilities are a test of that assumption. Deciding markets: |prediction| >= 0.002 a year.
+6. **Agents and comparison.** Rolling Merton, trend and BOCPD at the H4 settings (`configs/boundary_selection.yaml`) of
+   the H4 cell nearest to (d, tau) in log distance; nothing is tuned. Comparison: the best constant allocation of the
+   true model, the clip to [0, 1.5] of the allocation that maximises the stationary mixture of expected log growth
+   (`bench.optimize.mixture_optimum`). Score: exact expected log growth given the true state, as in H4 (D-089 for
+   regime-dependent volatility); paired bootstrap 95% intervals (`configs/metrics.yaml`).
+7. **Pass rule.** Correct = the interval lies wholly on the predicted side of 0. Per agent: supported if at least 75% of
+   its deciding markets are correct, not supported otherwise; a side (win or lose) with fewer than 3 deciding markets
+   is reported but not judged, and the verdict says so. Overall: supported if all three agents are, partly supported if
+   1 or 2, not supported if none. Reported, not part of a verdict: correlation and mean absolute error between
+   prediction and result; growth of the information-matched oracle and the share of its gain over the fixed allocation
+   each agent captures; the equal-weight average of the three agents against the best single one.
+8. **Not tested here.** H1 needs shock markets (E1), and H2 and H3 need the allocator and warning machinery of Phases 3
+   and the diverse population; they are not part of this test.
+9. **Procedure.** The run refuses an uncommitted checkout, a data file whose checksum differs from the manifest, changed
+   code during a run, and a second run. Before it, code is checked only on H4 markets (the calibrated market builder
+   must reproduce an H4 market when given its parameters) and the calibration and predictions may be inspected; no
+   agent is run on `calib`. Whatever the result, it is reported.
+10. **Known limits.** Gaussian returns within a regime (fat tails were D-092); two regimes only; no dividends; the
+    fitted regimes are short (earlier exploratory fits gave mean lengths of about 1 to 5 months), below the shortest
+    H4 length of 3 months, so the H4 settings come from the edge of the grid.
