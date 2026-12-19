@@ -37,6 +37,21 @@ def test_prediction_reproduces_h4_map(cell):
     assert cb.predict_gain(q["d"], dur, q["sharpe"], 1.5 * q["sigma_pool"], W, n=100_000) == pytest.approx(g, abs=1e-3)
 
 
+def test_builder_accepts_a_longer_bear_regime():
+    c = {"mu_excess": [0.30, 0.05], "sigma": [0.60, 0.22], "duration_days": [29.0, 127.0]}      # like ^BVSP
+    cfg = cb.market_config("x", c)
+    assert (cfg.market.mu, cfg.market.sigma) == (cfg.regime.mu[1], cfg.regime.sigma[1])
+
+
+def test_starting_state_fields_do_not_change_e2_paths():
+    from dataclasses import replace
+    from bench.env import simulate
+    cfg = cb.market_config("x", _h4_as_calibration((1.0, 1.0)))
+    alt = replace(cfg, market=replace(cfg.market, mu=0.5, sigma=0.9))
+    a, b = simulate(cfg, "dev", paths=np.arange(3)), simulate(alt, "dev", paths=np.arange(3))
+    assert np.array_equal(a.prices, b.prices) and np.array_equal(a.schedule.mu, b.schedule.mu)
+
+
 def test_best_constant_of_h4_market():
     cfg = cb.market_config("x", _h4_as_calibration((1.0, 1.0)))
     assert cb.best_constant(cfg) == pytest.approx(1.25, abs=0.01)

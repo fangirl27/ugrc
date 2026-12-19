@@ -1603,3 +1603,16 @@ answer is known. This is a calibrated simulation, not a test on real returns, an
 10. **Known limits.** Gaussian returns within a regime (fat tails were D-092); two regimes only; no dividends; the
     fitted regimes are short (earlier exploratory fits gave mean lengths of about 1 to 5 months), below the shortest
     H4 length of 3 months, so the H4 settings come from the edge of the grid.
+
+**D-095 (2026-12-19) The D-093 run stopped on a configuration check; fixed and continued.**
+
+The first D-093 run (commit 326e731) finished 176 of 192 pieces, all 8 blocks of 22 markets, and then stopped with an
+error before any piece of ^BVSP or ^MXX was written. Cause: `calibrated.market_config` always copied regime 0 into
+`market.mu` and `market.sigma`, but `config.validate` requires them to equal the regime that is likelier at the start
+(larger p0). For ^BVSP the regime with the lower drift lasts longer (127 against 29 days), so validation refused the
+market. The fix copies the likelier regime instead. In E2 markets these two fields are only checked, never used to
+make paths (a new test shows that changing them leaves prices and schedules unchanged), and for the 22 finished
+markets the likelier regime is regime 0, so their configuration is the same as before. The finished pieces are kept;
+nothing in D-093 sections 1 to 8 changes. The first attempt's record is kept as `runs/calibrated_calib/attempt_1.json`
+and the run is continued from the fixed commit. No result of the run had been computed or seen: it stopped inside the
+piece stage, before any gain or verdict.

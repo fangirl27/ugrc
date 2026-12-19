@@ -161,7 +161,8 @@ def market_config(name: str, c: dict) -> Config:
     mu = [float(m + r) for m in c["mu_excess"]]
     sig = [float(s) for s in c["sigma"]]
     p0 = stationary(c["duration_days"]).tolist()
-    raw["market"] |= {"r": r, "mu": mu[0], "sigma": sig[0], "n_steps": CFG["markets"]["n_steps"]}
+    i0 = int(p0[1] > p0[0])              # market.mu / sigma name the likelier starting state (config.validate); E2 paths
+    raw["market"] |= {"r": r, "mu": mu[i0], "sigma": sig[i0], "n_steps": CFG["markets"]["n_steps"]}   # do not use them
     raw |= {"name": f"calib_{name}", "environment": "E2",
             "regime": {"mu": mu, "sigma": sig, "expected_duration": [float(x) for x in c["duration_days"]], "p0": p0}}
     return from_dict(raw)
