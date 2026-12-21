@@ -9,20 +9,17 @@ venv/
 
 # Local archives: a 4.8 GB project copy, and a zip of a folder that is already tracked
 /.pytest_cache.zip
-/ugrc-bench-phase5-code.zip
 
 # Raw experiment outputs stay on disk; only the small Phase 3 result tables are tracked
 runs/
 evals/*
 !evals/phase3_results_*/
-!evals/phase3_u_sensitivity_*/
-!evals/diverse_dev_*/
 !evals/diverse_test2_*/
-!evals/phase5_*/
 !evals/boundary_*/
 !evals/hidden_final/
 !evals/benchmark_o3/
 
-# Phase 5 file exchange (llm_cache/ is kept in git)
-llm_exchange/
 !evals/calibrated_final/
+
+# local editor and preview settings
+.claude/

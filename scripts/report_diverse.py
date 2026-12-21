@@ -1,4 +1,4 @@
-"""Write docs/VALIDATION_DIVERSE.md (test2) or docs/VALIDATION_DIVERSE_DEV.md (dev) from a finished
+"""Write docs/5_diverse_agents_H2_H3.md (test2) or docs/5_diverse_agents_dev.md (dev) from a finished
 run of scripts/run_diverse.py. Reads saved results only; every number and verdict comes from them.
 
     python scripts/report_diverse.py --split dev|test2
@@ -86,7 +86,7 @@ def build(R: Path, meta: dict, V: dict, T: dict) -> str:
          "**Practice results.** They exist to find bugs and are not evidence for or against a hypothesis." if dev else
          "The rules were registered in D-081 before the new agents were built. `test2` seeds had never been used, and were run "
          "once. The follow-up was designed after the Phase 3 test results were known; those remain the original result "
-         "(`docs/VALIDATION_PHASE3.md`).", "",
+         "(`docs/4_combining_and_early_warning_H2_H3.md`).", "",
          "## Verdicts", "",
          table(["question", "verdict"], [
              ["H2: an uncertainty- or disagreement-aware allocator beats the best single agent", f"**{V['H2']['verdict']}**"],
@@ -185,7 +185,7 @@ def main() -> None:
     meta, V = (json.loads((R / f"{k}.json").read_text(encoding="utf-8")) for k in ("meta", "verdicts"))
     T = {k: pd.read_parquet(R / f"{k}.parquet") for k in ("h2", "auroc", "precursor", "summary", "alarms", "bounds")}
     check(T, V)
-    out = ROOT / "docs" / ("VALIDATION_DIVERSE.md" if split == "test2" else "VALIDATION_DIVERSE_DEV.md")
+    out = ROOT / "docs" / ("5_diverse_agents_H2_H3.md" if split == "test2" else "5_diverse_agents_dev.md")
     out.write_text(build(R, meta, V, T), encoding="utf-8")
     print(f"verdicts agree; wrote docs/{out.name} from {R.name}")
 

@@ -1,4 +1,4 @@
-"""Text and tables of docs/VALIDATION_PHASE3.md (called by report_phase3.py).
+"""Text and tables of docs/4_combining_and_early_warning_H2_H3.md (called by report_phase3.py).
 Every number comes from the saved results; sentences that state a finding quote
 computed values, so a rerun with different numbers cannot leave stale prose behind
 without the numbers changing too."""
@@ -387,8 +387,8 @@ def build(meta, diag, ck, h2, auc, alarms, counts, pa, pw, fd, tests, results, g
     w("## 6. Scope and limitations\n")
     w("- Three agents, two of which learn. With only two learners, D_t is |π_1 − π_2|/2, and both are close to "
       "bang-bang. The negative H3 result is a result about this population: disagreement among agents that mostly "
-      "report noise carries no information. Phases 4 and 5 add RL and LLM agents; the same pipeline will test whether "
-      "a more diverse population changes this (H4).")
+      "report noise carries no information. The diverse-agent follow-up tests whether "
+      "a more diverse population changes this (D-081).")
     w("- The allocator settings were tuned on a pooled score that favours low exposure (D-045), the same property that "
       "made the fixed mix 0.25 the best Phase 2 agent. IU (κ = 0.25) and EXP (η = 1) sit at the equal-weight end of "
       "their grids, which the edge guard allows (D-076); the gate's c sits at its hardest-gating edge, allowed "

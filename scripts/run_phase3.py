@@ -12,7 +12,7 @@ Writes, write-once:
   evals/<...>                                    Phase 1/2 evaluation of agents + allocators
   evals/phase3_results_<utc>/                    every table the report uses (parquet) and
                                                  the figure data (npz), plus meta.json
-scripts/report_phase3.py turns the results directory into docs/VALIDATION_PHASE3.md.
+scripts/report_phase3.py turns the results directory into docs/4_combining_and_early_warning_H2_H3.md.
 """
 
 from __future__ import annotations

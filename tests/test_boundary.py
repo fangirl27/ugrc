@@ -16,7 +16,6 @@ from bench.env import simulate
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import run_boundary as rb  # noqa: E402
-import run_phase5 as rp  # noqa: E402
 
 
 # ------------------------------------------------------------------ prediction
@@ -172,12 +171,6 @@ def test_guard():
     for b in bad:
         with pytest.raises(RuntimeError):
             rb.guard(*b)
-
-
-def test_the_withdrawn_llm_experiment_cannot_use_test3(monkeypatch, tmp_path):
-    monkeypatch.setattr(sys, "argv", ["run_phase5.py", "--stage", "final", "--exchange", str(tmp_path)])
-    with pytest.raises(SystemExit, match="D-087"):
-        rp.main()
 
 
 # ------------------------------------------------------------------ the whole chain, tiny, stopped and continued

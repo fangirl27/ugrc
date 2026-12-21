@@ -1,4 +1,4 @@
-"""Regenerate docs/VALIDATION_PHASE1.md and its figures for the Phase 1 checkpoint:
+"""Regenerate docs/2_metrics.md and its figures for the Phase 1 checkpoint:
 "metrics match known answers".
 
     python scripts/validate_phase1.py
@@ -336,7 +336,7 @@ Entries without brackets have a zero-width interval. `n/a` = not defined for tha
 | unstable tail | CVaR still computed with the exact fractional estimator, flagged `unstable` when n(1 − α) < {MCFG.min_tail_obs} |
 | one class only | AUROC NaN |
 """
-    out = DOCS / "VALIDATION_PHASE1.md"
+    out = DOCS / "2_metrics.md"
     out.write_text(md, encoding="utf-8")
     # Only the path is printed: the report holds symbols such as π that a Windows console (cp1252) cannot show.
     print(f"Report written to {out}")

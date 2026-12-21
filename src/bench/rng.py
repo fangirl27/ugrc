@@ -4,10 +4,10 @@ Every random draw is addressed by (master, split, path, stream), so:
   * path i is identical no matter how many paths are generated alongside it,
     which is what makes paired comparisons across agents and runs possible;
   * the train / val / test / dev pools can never overlap;
-  * adding a new random stream (e.g. RL exploration) never shifts existing ones.
+  * adding a new random stream (e.g. for a new agent) never shifts existing ones.
 
 Splits
-  train : fitting / tuning learned agents (Phase 4+), and tuning rolling windows
+  train : tuning agent settings such as rolling windows
   val   : model selection
   test  : final reported results only; never used for tuning
   test2 : fresh final seeds for the diverse-agent follow-up, run once (D-081)
@@ -32,7 +32,7 @@ class Stream(IntEnum):
     DIFFUSION = 0   # Brownian shocks Z
     SHOCK_TIMES = 1  # draws of random shock times tau
     REGIME = 2      # hidden regime path (E2), D-019
-    # 3 to 63 reserved for agents (exploration noise, LLM sampling, ...)
+    # 3 to 63 reserved for agents (random draws of future agents)
     JUMPS = 64      # jump occurrence and size inside the regimes (E3), D-089
 
 

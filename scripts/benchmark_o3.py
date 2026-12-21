@@ -1,6 +1,6 @@
 """O3 ranked benchmark (D-091 section 2): every price-only policy, ranked per market on two measures, with tiers.
 
-    python scripts/benchmark_o3.py            -> evals/benchmark_o3/, then docs/BENCHMARK.md
+    python scripts/benchmark_o3.py            -> evals/benchmark_o3/, then docs/8_ranked_benchmark.md
 
 Built only from saved allocations: the diverse-agent run on test2 (11 markets) and the E3/E4 run on test4. Markets and
 oracles are recomputed from their seeds; nothing is re-run or re-tuned. Needs the local runs/ folders of those runs.
@@ -245,7 +245,7 @@ SUMMARY = """- **No policy leads everywhere.** Which policy is in tier 1 depends
 - **The two measures disagree.** Decision quality counts every miss linearly; growth barely punishes small misses and
   punishes large ones heavily (the flat top of the growth curve). In E2b, for example, trend_189 is in tier 1 for decision
   quality and tier 11 for outcome. `fixed_0.250` is in tier 1 for decision quality in 4 markets but for outcome in 1.
-- **E3 and E4** repeat `docs/VALIDATION_HIDDEN.md`: the online HMM is alone in tier 1 in E3 on both measures, and the fixed mix
+- **E3 and E4** repeat `docs/7_jumps_and_stochastic_vol.md`: the online HMM is alone in tier 1 in E3 on both measures, and the fixed mix
   1.25 is alone in tier 1 in E4 on both.
 - **Quirk:** in e1_jump the full-information oracle's outcome (-0.046 a year) is below every ranked policy, because it knows
   the rules but not that the jump will come (D-004). Oracles are reference lines, not part of the ranking.
@@ -268,8 +268,8 @@ def main() -> int:
     meta = {"sources": {"diverse": DIVERSE_RUN, "hidden": "hidden_test4"}, "measures": MEASURES, "code": code_state(),
             "versions": _versions(), "created_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")}
     (OUT / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    (ROOT / "docs" / "BENCHMARK.md").write_text(write_report(t, meta), encoding="utf-8")
-    print("written", OUT, "and docs/BENCHMARK.md")
+    (ROOT / "docs" / "8_ranked_benchmark.md").write_text(write_report(t, meta), encoding="utf-8")
+    print("written", OUT, "and docs/8_ranked_benchmark.md")
     return 0
 
 

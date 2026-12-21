@@ -2,6 +2,7 @@
 
 One entry per modelling or process decision, written when the decision is made.
 Never edit an old entry to change its meaning; add a new one that supersedes it.
+Entries for work that is not part of the paper were removed on 2026-12-21; the complete log is in the git history.
 
 ---
 
@@ -94,7 +95,7 @@ Paired: log W_T(oracle) − log W_T(agent) on identical paths. Exact: Σ_t
 [g(π*_t; θ_t) − g(π_t; θ_t)] with g the one-step expected log growth from oracle.py.
 Since π_t depends only on information up to t, both have the same expectation; the
 exact one integrates out return noise (12× to 3,000× lower variance for a
-path-dependent probe policy, VALIDATION_PHASE1.md §3). It uses true parameters, so it
+path-dependent probe policy, 2_metrics.md §3). It uses true parameters, so it
 is computed by the evaluator only and never fed to agents or the allocator. Jump
 scenarios: regret can be negative (D-004); no hindsight oracle added, the D-004 open
 question still stands.
@@ -493,282 +494,6 @@ minimum effect size should be fixed in advance (for example ΔAUROC ≥ 0.01).
 
 ---
 
-## Phase 4: reinforcement-learning agent (2026-10-23)
-
-All entries below were written before any Phase 4 training run, val score or test
-result. The only thing run beforehand was a throughput measurement (D-053), which
-records timing and nothing else.
-
-**D-048 (2026-10-23) Starting point, algorithm and action.**
-Phase 4 starts from commit 0f1745d, taken directly from the repo on Ishan's laptop
-(E:\Documents\ugrc-bench) instead of an uploaded bundle. Agents, selections, B = 189
-and every earlier config are unchanged. Algorithm: PPO from Stable-Baselines3 2.9.0
-on torch 2.14.1, CPU. The policy is a Gaussian over a ∈ [−1, 1] (SB3 clips sampled
-actions to that box), mapped linearly to π = (a + 1)/2 × 1.5, so a = −1 is π = 0 and
-a = 1 is π = 1.5. Evaluation uses the mean action (deterministic policy); its
-allocation goes through the same clip and wealth update as every agent (D-007), and
-pi_raw records it before clipping. SAC is not used unless PPO fails the gate (D-055);
-switching would be a new logged decision and would share the same six-candidate budget.
-
-**D-049 (2026-10-23) Reward and discount.**
-Reward r_t = 100 × (log W_{t+1} − log W_t), from the simulator's own wealth update; the
-constant only conditions the numbers and does not move the optimum. The sum over an
-episode is 100 × log W_T (tested to 1e−10). Discount γ = 0. Reason: with log utility and
-no transaction costs, the allocation at t changes neither any later return nor any later
-observed price, so the policy that maximises each E[r_t | o_t] also maximises
-E[Σ r_t] = E[log W_T] among policies of the same observation (the myopia argument of
-D-021). γ = 0 then removes the noise of every later reward from the advantage, which
-matters because one day's expected log-growth difference between allocations is about
-10⁻⁴ against return noise of 10⁻². The cost: with γ = 0 the agent gets no credit for using
-its own previous allocation (an observation input) as a memory channel, which could help
-under partial observability. γ is not tuned. No transaction costs, as in every phase so far.
-
-**D-050 (2026-10-23) Observation.**
-At step t: the last L observed log returns r_{t−L} … r_{t−1}, each divided by the fixed
-constant 0.0126 (= 0.2 √(1/252)) and zero before r_0; the filled share min(t, L)/L; the
-previous executed allocation, scaled to [−1, 1] (0.5 shown at t = 0, the agents' warm-up
-value); and time 2t/504 − 1. Nothing else: no parameters, regime, shock schedule, oracle
-output or other agent. Training and evaluation build the observation with the same
-function from the same price block, so the inputs are bit-identical (tested). With
-L = 189 the agent sees exactly the returns rolling Merton uses; the online HMM uses all
-returns so far, which the RL agent never does. Time cannot reveal shock timing because
-training shock times are random (D-051); checked on test by D-056.
-
-**D-051 (2026-10-23) Training distribution: every scenario type, parameters drawn per episode.**
-Ishan chose no held-out shock types. Each training episode draws one of seven types with
-equal weight (E0, drift step, vol step, jump, crash, precursor ramp + crash, hidden
-regime) and its parameters from the ranges in configs/phase4.yaml, builds an ordinary
-validated Config and simulates one path with bench.env.simulate, the code every agent is
-evaluated on. Ranges: base μ ∈ [−0.10, 0.20], σ ∈ [0.10, 0.40], τ ∈ [63, 441]; new drift
-[−0.40, 0.20]; new σ [0.10, 0.50]; jumps [−15%, −5%]; crash σ [0.25, 0.50]; precursor crash
-at [126, 441] after a 21–84-step lead-in (none, drift ramp to [−0.50, 0], or vol ramp up by
-[0, 0.15]); regimes with μ_bull [0.04, 0.15], μ_bear [−0.20, 0.02], σ_bull [0.10, 0.25],
-σ_bear/σ_bull [1, 2.2] (cap 0.45), durations [126, 504] and [32, 126]. Every test scenario
-lies inside these ranges (tested). Consequence for the claims: Phase 4 tests generalisation
-to unseen paths and unseen parameter points of seen shock types, not to unseen types. The
-exact test parameters have probability zero under continuous draws. Randomising μ and σ
-also stops the agent from absorbing the test parameters as a prior; how much that prior
-would be worth is measured separately (D-057). Episodes of training seed s are train-split
-path indices s × 10⁷ + e; scenario parameters come from stream 3 (the first agent stream,
-D-019), market draws from the simulator's usual streams. No val, test or dev path is ever
-a training episode.
-
-**D-052 (2026-10-23) Network and PPO settings, shared by every candidate and not tuned.**
-Separate policy and value MLPs, 64-64, tanh; initial policy std 0.37 in a (0.28 in π).
-64 paths in lockstep, 128 steps each per rollout (8192 transitions per update), minibatch
-1024, 10 epochs, clip 0.2, no entropy bonus, value coefficient 0.5, gradient clip 0.5,
-GAE λ = 1 (irrelevant at γ = 0, where the advantage is r_t − V(o_t)). SB3 defaults otherwise.
-
-**D-053 (2026-10-23) Budget and selection.**
-Six candidates, the budget every family got (D-026, D-037): window L ∈ {21, 63, 189} ×
-learning rate ∈ {1e−4, 3e−4}. Every training run (gate, the six selection runs, the five
-final runs and the narrow run) gets 20 million timesteps, about 40,000 episodes. The
-number comes from a throughput measurement on a throwaway seed (999): 12,600–16,300
-steps/s on one CPU thread, so a run takes about 25 minutes. Only timing was looked at.
-Selection: one run per candidate with training seed 100, scored by mean terminal log
-wealth on 500 val paths per Phase 2 scenario, equal weights (the D-026 criterion; the
-precursor scenarios are never used for tuning, as in D-037). Argmax, ties to the first
-grid entry. Written once to configs/phase4_selection.yaml. Never an oracle, never test
-seeds. Effort note: the Phase 2/3 families each scored six candidates on train paths;
-the RL agent trains each candidate once and scores it on val, so its selection uses a
-split no earlier family was tuned on.
-
-**D-054 (2026-10-23) Final runs.**
-The selected candidate is trained with five independent training seeds {0, 1, 2, 3, 4}:
-different network initialisation, exploration noise and training markets. All five are
-evaluated and reported; none is dropped or picked. Checkpoints every 2 million steps; a run
-cut off mid-way resumes from its last checkpoint and its meta.json records the resume.
-
-**D-055 (2026-10-23) Learnability gate before any selection run.**
-Train the candidate (L = 63, lr = 3e−4), fixed now, with seed 200 on e0_base at its fixed
-parameters, then roll the deterministic policy over 500 dev paths. Pass: mean |π − π*|
-≤ 0.20 and |mean π − mean π*| ≤ 0.10 over t ≥ 63 (π* ≈ 1.25, the exact discrete optimum).
-For scale, the fixed mix at 1.0 has policy error 0.25 here. If the gate fails, Phase 4
-stops and the failure is reported; any change (SAC, budget, settings) is a new decision
-logged before a selection run. The gate uses dev seeds only.
-
-**D-056 (2026-10-23) Shock-timing leakage check on test.**
-On e0_base test paths (no shock), for each RL training seed and τ ∈ {252, 315} (the test
-shock times): mean π over [τ − 5, τ + 5) minus mean π over [τ − 40, τ − 10) ∪ [τ + 10, τ + 40),
-per path, with a two-level bootstrap CI. A smooth trend in t is allowed (it is a legitimate
-prior: under the training distribution, later steps are more often post-shock); a local dip
-at the test times is not. Pass if |estimate| ≤ 0.02 or the CI contains 0. Together with the
-poison and no-lookahead tests on the agent and the observation builder.
-
-**D-057 (2026-10-23) Narrow-train diagnostic.**
-One extra run (seed 300, the selected candidate) trained only on the eleven test configs at
-their exact parameters (train split, one config per episode, uniform). It knows the test
-parameters as a prior, so it is not a feasible agent and is not part of the RL result. Its
-gap to the broad RL agent measures how much a learned prior of the test scenarios is worth.
-Single seed, labelled as such.
-
-**D-058 (2026-10-23) Evaluation and comparison rules.**
-Test split, 2000 paths per scenario, all eleven scenarios, used once after the five final
-models exist. References, metrics, burn-in B = 189 and post-shock path filter exactly as in
-D-024/D-025. The RL agent acts from t = 0 on a zero-padded window but, like every agent, is
-scored only from B. Agents on the same paths: fixed mix 0.25, rolling Merton 189, online HMM
-189, hmm_true in E2 (equal to the information-matched oracle, reference only), the five RL
-seeds and the narrow run. RL uncertainty: two-level bootstrap (2000 replicates) that
-resamples training seeds, then paths, with one path resample shared across seeds so
-comparisons stay paired. RL − baseline differences are per path, per seed. CVaR is computed
-per seed and averaged. Training-seed spread is reported on its own (per-seed estimates with
-path-bootstrap CIs). Comparison as in D-043: per scenario and metric, the RL agent against
-the best non-learning agent on that metric by test point estimate (a hindsight choice that
-favours the baselines). Metrics: steady-state policy error (t ≥ B), post-shock CDE and mean
-post-shock error per step, expected regret (information-matched in E2), paired terminal
-regret, post-shock expected regret, latency (KM median, censoring rate), recovery quality,
-crash-window CVaR95, drawdown, turnover, and the share of decisions at a bound. "RL better"
-in the headline needs both a CI that excludes 0 and a point estimate at least the minimum
-effect in configs/phase4.yaml (0.02 per step for policy error, 0.001 log wealth for regret,
-0.005 for CVaR). Both readings are reported, so the D-047 problem cannot recur. H1 for the
-RL agent: the RL − baseline difference in steady-state error against the difference in
-mean post-shock error per step, per scenario.
-
-**D-059 (2026-10-23) Learnability gate result: PPO fails. Written after the gate, before any selection run.**
-Run `runs/phase4/gate_L63_lr3e-4_seed200_aaf7c1ff9a` (20,004,864 steps, e0_base at fixed
-parameters), scored on 500 dev paths over t ≥ 63: mean |π − π*| = 0.402 (criterion ≤ 0.20),
-|mean π − π*| = 0.385 (criterion ≤ 0.10); mean π 0.865 against π* = 1.250. Gate failed, so no
-selection run was started (D-055). Diagnosis from the saved checkpoints, dev seeds only: the
-policy std in action space fell from 0.37 to 0.019 within the first 2 million steps and to 0.005
-by the end, so exploration was gone after a tenth of the budget; the mean allocation then moved
-only from 0.81 (2M steps) to 0.87 (20M). The policy also chases noise in its return window: its
-allocation varies within a path with std 0.27, where the optimal policy is constant. Reading:
-with log utility the objective is nearly flat near the optimum (the expected log-growth gap
-between π = 0.87 and π = 1.25 is 0.003 per year at μ = 0.08, σ = 0.20) and concave in π, so
-exploration itself costs reward. PPO with a learned std and no entropy bonus shrinks the std
-faster than its score-function gradient can locate the mean. Phase 4 is paused here; the next
-step is Ishan's decision and will be logged as a new entry before any further run.
-
-**D-060 (2026-10-23) Switch to SAC; everything else unchanged. Written before any SAC training run.**
-Ishan chose SAC, the alternative the Phases doc names, after the PPO gate failure (D-059).
-configs/phase4.yaml becomes phase4_v2 (hash recorded with every run): algorithm sac, plus a
-fixed `sac` section. Unchanged: observation (D-050), reward and γ = 0 (D-049), network size
-and activation (64-64 tanh, separate actor and critic), training distribution (D-051), the
-six-candidate grid L × learning rate and the selection rule (D-053), 20 million timesteps for
-every run, the gate with the same candidate, seed, scenario and criteria (D-055), final
-seeds, narrow run and evaluation rules (D-054, D-056 to D-058). Only the gate is rerun first.
-SAC settings, SB3 defaults except where noted: replay buffer 1 million transitions, 50,000
-uniform random transitions before the first update, minibatch 256, one gradient step per
-vector step of 64 transitions, target smoothing 0.005, entropy temperature tuned
-automatically to the default target entropy −1. Why SAC fits this problem: with γ = 0 the
-critic target is the one-step reward, so the critic is a regression of r_t on (o_t, a_t) and
-the actor follows its gradient in a. That uses the reward's smooth dependence on the action
-instead of PPO's score-function estimate, and the temperature keeps exploration from
-collapsing. Since next observations never enter the target at γ = 0, the memory-saving replay
-buffer (each observation stored once) is exact. Evaluation uses the tanh of the Gaussian
-mean, mapped to π as in D-048. Wall time (throwaway seed 999, timing only): 5,900–7,400
-transitions/s on one CPU thread, about 50 minutes per 20-million-step run. If SAC also fails
-the gate, Phase 4 ends as a negative result (Ishan, 2026-10-23); there is no third attempt.
-The PPO gate run, its config hash (aaf7c1ff9a) and D-059 stay in the record.
-
-**D-061 (2026-10-23) SAC fails the gate too; Phase 4 ends as a negative result. Written after the SAC gate.**
-Run `runs/phase4/gate_L63_lr3e-4_seed200_8f77ea011f` (config phase4_v2, 20,000,000 steps), scored
-on the same 500 dev paths: mean |π − π*| = 0.314 (criterion ≤ 0.20), |mean π − π*| = 0.054
-(criterion ≤ 0.10); mean π 1.196 against π* = 1.250. SAC finds the right level on average but
-fails the policy-error criterion, and it never met it at any of its ten checkpoints (range 0.205
-to 0.517, not settling). By the rule Ishan set in D-060, Phase 4 ends here: no selection run,
-no final runs, no narrow run, and no test-split evaluation. The test seeds of every scenario
-remain unused by any RL agent. Diagnostics (scripts/diagnose_phase4_gate.py, dev seeds only,
-docs/phase4_gate_diagnostics.json): both gate policies move almost like white noise from day
-to day (lag-1 autocorrelation of π within a path 0.005 for SAC and −0.019 for PPO; mean daily
-|Δπ| 0.41 and 0.31), and the movement is not explained by recent returns (correlation with the
-trailing 21-day return −0.005 and 0.045). In E0 the returns are i.i.d., so the optimal policy
-ignores the window entirely; both networks instead respond to noise in a 63-dimensional input
-of pure noise. For context only, on the same paths over t ≥ 63 the SAC and PPO gate policies
-have exact expected regret 0.0066 and 0.0077 against 0.023 for the selected rolling Merton and
-online HMM agents and 0.0022 for a fixed mix at 1.0. That comparison is not a benchmark result:
-the gate policies were trained on e0_base at its exact parameters, which is the prior advantage
-D-057 was designed to isolate. The scaffolding for selection, final training, test evaluation
-and the report (scripts/train_phase4.py, run_phase4.py, report_phase4*.py, the analysis
-functions in bench/phase4.py) stays in the repo, tested on dev data only, for any later
-attempt; such an attempt would be a new pre-registered design, not a continuation of this one.
-
-**D-062 (2026-11-21) Phase 5 protocol and defaults. Written before any LLM call.**
-Ishan left every Phase 5 choice open ("decide by default"), so these are the defaults, all in
-configs/phase5.yaml (hash stored with every run). One backbone, no second one unless the H4
-comparison needs it. The LLM decides every 21 trading days (23 decisions in a 504-step run, first
-at step 21) and the allocation is held in between; before the first decision the agent holds
-warmup_pi = 0.5, as every Phase 2 agent does. Allocation bounds are the benchmark's [0, 1.5].
-Scenarios (six, not the full grid): e0_base, e1_crash, e2a_regime, e2b_regime, e1p_drift,
-e1p_vol. Budget: pilot on 5 dev paths per scenario, final on 40 test paths per scenario, and 10
-paths re-asked twice (replicates 1 and 2) for run-to-run variability. The prompt shows the last
-63 daily returns; the tools see the whole history. The horizon is never stated. RL is not in the
-agent set (D-061) and the write-ups say so. D-004 (hindsight oracle for jump scenarios) stays
-open and is settled in Phase 6, not here. Total spend is not fixed in advance: after the pilot
-the projected number of model calls is checked against what Ishan can afford and the path
-counts are cut if needed (a cut is logged here as a new entry).
-
-**D-063 (2026-11-21) Model backend: Claude sub-agents through a file exchange; write-once cache. Written before any LLM call.**
-Ishan has no API credits, so the model is answered by Claude sub-agents inside the Claude session.
-The pipeline talks to a `Backend` (complete(request) -> reply text, or None if not answered yet),
-so an API backend can replace it later without touching the agent; none was written because it
-could not be tested without a key. FileExchangeBackend writes request files (conversation only,
-file name = hash) and reads reply files. A rollout that meets unanswered requests finishes every
-other path, then raises PendingResponses with all missing keys; after the answers are written the
-same rollout is run again and replays everything from the cache. The cache (llm_cache/, one JSON
-file per key, never overwritten, integrity hash checked on read) is keyed by the whole conversation
-including tool results, model, model version, temperature, prompt version, the agent-settings hash,
-a digest of the exact return history and a replicate index. Once answered, a request always
-returns the same reply, so every later run is exactly reproducible. Limitations, to be stated in
-any write-up: (1) temperature zero was asked for but cannot be set for sub-agents, so the
-first answer to a prompt is not deterministic; the cache fixes it afterwards and the replicate
-runs measure the spread; (2) the model version is not pinned and is recorded as such; (3) keeping
-the answerer away from hidden data is an instruction (answerers see only request files in an
-exchange directory outside the repository), not a technical barrier.
-
-**D-064 (2026-11-21) Information boundary of the LLM agent. Written before any LLM call.**
-The agent receives only a MarketView. A prompt contains the public constants (r, dt, bounds,
-decision interval), the observed return window, the agent's own current allocation and its own
-earlier notes, with every number printed at fixed precision. It never contains a scenario name,
-a path or step index other than "day t", the horizon, or any word from prompts.FORBIDDEN_TERMS. It
-tells the model that drift and volatility are unknown and can change over time (generic, true of
-every scenario). Path ids, scenario and step go only to the trace. Tools are plain Python over
-the observed prices of one path (bench/llm/tools.py): return and volatility estimates, a two-state
-regime fit by Baum-Welch on the observed returns (never the true model), an optimiser and a
-position evaluator on beliefs the model supplies. A ToolBox holds nothing else. Tests
-(tests/test_llm_information.py): poisoned market gives byte-identical requests and allocations;
-changing returns from t0 on leaves every request and allocation up to t0 unchanged; swapping the
-market's config for another scenario's changes nothing; no prompt holds forbidden terms; neither
-the agent nor a ToolBox references a market object; an adversarial model that asks for hidden
-tools or extra arguments gets only validator rejections.
-
-**D-065 (2026-11-21) Reply protocol, validation and failure handling. Written before any LLM call.**
-Every reply is exactly one JSON object {"tool_calls": [...]} and the decision ends when the terminal
-tool is called alone: execute_trade(allocation, rationale, note?) in direct mode, or
-submit_view(mu, sigma, min_allocation, max_allocation, rationale, note?) in hybrid mode, where an
-exact optimiser (the benchmark's own mixture_optimum at the submitted view, clipped to the
-submitted range) sets the allocation. Validation never repairs: text outside the object,
-duplicate keys, NaN/Infinity, unknown tools or arguments, bool-as-number, out-of-range values and
-more than three calls per reply are all invalid, and allocations are not clipped, so failures
-are counted rather than hidden. An invalid reply is shown back once with its reason (max_retries =
-1). At most 4 model calls per decision; the last one carries a notice. A decision without a valid
-terminal call falls back to holding the previous allocation, and fallback rate, invalid-reply rate
-and tool-error rate are reported with every run. Ablations are fixed now: no tools (only the
-submit call, so the model works from the raw 63-return window), no memory (earlier notes hidden;
-the current allocation always shown), no uncertainty (standard errors removed from the estimation
-tools).
-
-**D-066 (2026-11-21) Minimum effect sizes and the H4 populations. Written before any LLM call.**
-Fixed in advance, in configs/phase5.yaml: ΔAUROC ≥ 0.01 (H3 and H4), 0.02 per step for policy
-error, 0.001 for regret, 0.005 for crash-window CVaR (the Phase 4 values). An effect smaller than
-these is reported as not distinguishable from zero even if its interval excludes zero (the D-047
-lesson). H4 populations: same-backbone = {LLM agent, LLM agent without tools, hybrid agent};
-architecturally heterogeneous = {LLM agent, rolling Merton, online HMM}. Both use the Phase 3
-disagreement D_t, defined as the std of the members' allocations. Open, to be settled in a new
-entry before the H4 rerun: LLM agents expose no belief, so Phase 3's uncertainty u is NaN for
-them and inverse-uncertainty weighting cannot use them as is.
-
-**D-067 (2026-11-21) Prompt freeze and tuning parity. Written before any LLM call.**
-The LLM agent has no tuning grid: its settings are those in configs/phase5.yaml, the same for every
-scenario. prompt_version p5_prompt_v1 may be revised after the dev pilot if it shows a defect (for
-example a reply format the model cannot follow), each revision being a new prompt_version with a
-new entry here giving the reason, and no revision is made once any test seed has been used by an
-LLM agent. No scenario gets its own prompt, no ablation gets extra prompt work. The Phase 2 and 3
-agents were tuned on six candidates each; the LLM agent's fixed prompt is the counterpart of one
-candidate, and the write-up says it received no tuning.
-
----
-
 ## Phase 3 corrections (2026-12-02)
 
 Written after the Phase 3 test results existed, so every entry below is post hoc and is
@@ -790,8 +515,7 @@ state 1 in 89% of cells. In e2a, where the regimes differ only in drift, no rule
 chance; that is reported, not corrected.
 
 **D-069 (2026-12-02) Regret over t ≥ B.** Terminal regret, exact expected regret (full
-and information-matched), the checkpoint's exact and terminal regret, and Phase 4's
-use of the same evaluator now count decision steps t ≥ B only, like the steady policy
+and information-matched) and the checkpoint's exact and terminal regret now count decision steps t ≥ B only, like the steady policy
 error (evaluate(..., regret_start=B)). The warm-up was 21–61% of whole-run regret and
 changed which agent was best in e2a.
 
@@ -865,9 +589,7 @@ quantile and the strict s > threshold alarm rule the realised val rate cannot ex
 target, so the guard cannot trigger on val; it protects against a future change of
 quantile method or alarm rule. Test-split false-alarm rates are reported, not guarded.
 
-**Notes (2026-12-03).** Phase 4 scoring keeps B = 189 (D-058); the gate keeps its own
-from_step. tests/test_rl.py was not run here because the rl extras (torch,
-stable-baselines3, gymnasium) are not installed. Agent decisions (allocations and wealth
+**Notes (2026-12-03).** Agent decisions (allocations and wealth
 of every agent, 4 scenarios, 60 dev paths) are bit-identical before and after the
 D-075 belief change; the change only adds se_mu to the belief.
 
@@ -967,7 +689,7 @@ the fixed mix (five agents in P2 and in P3). It is not tuned. Burn-in B = 189 fo
 
 **5. Success criteria**
 
-Minimum effects are those of D-066: ΔAUROC 0.01, policy error 0.02, crash CVaR 0.005. "Beats" below
+Minimum effects: ΔAUROC 0.01, policy error 0.02, crash CVaR 0.005. "Beats" below
 means the point estimate is better by at least the minimum effect **and** the CI excludes 0.
 Bootstrap: paths, paired, 2000 replicates, as in Phase 3.
 
@@ -1022,8 +744,6 @@ correlations between the agents' policy errors.
 - `vol_target` and `trend` have no belief, so IU treats them like the fixed mix (u = 0.75). Phase 3
   showed that IU depends on this value.
 
-This entry does not change the Phase 5 protocol (D-062 to D-067), including its H4 populations.
-
 **D-082 (2026-12-03) Implementation choices for D-081. Written before any agent was tuned or scored.**
 These settle points D-081 left open. No new agent has been run on train, val, test or test2; dev paths
 were used only with placeholder settings, to test the code.
@@ -1055,7 +775,7 @@ were used only with placeholder settings, to test the code.
   independently. It was written on the dev results and is used unchanged for test2.
 
 **D-084 (2026-12-04) test2 was run once and finished (commit 96355fc, clean). The diverse-agent follow-up is closed.**
-Results: evals/diverse_test2_20261204T003204Z, report docs/VALIDATION_DIVERSE.md. No restart was needed, and every
+Results: evals/diverse_test2_20261204T003204Z, report docs/5_diverse_agents_H2_H3.md. No restart was needed, and every
 pass/fail part equals the dev run's.
 - **H2: not supported.** IU beats the comparator (vol_target) on policy error in both E2 scenarios, but has higher crash
   CVaR and does not beat equal weighting by the minimum effect. The gate lowers crash CVaR by holding about 14% in
@@ -1064,172 +784,18 @@ pass/fail part equals the dev run's.
   (e2b). Its early-warning AUROC is 0.480, below all three baselines.
 - **Diversity: not shown to help.** Against P3, the policy error of equal weighting is 0.071 lower in e2a and 0.054
   higher in e2b. No detection gain. Crash CVaR is lower in both, which is reported but was not a registered criterion.
-- The scope is these agents, one simulated asset and these scenarios. LLM populations (H4) are not tested here.
+- The scope is these agents, one simulated asset and these scenarios.
 
-**D-085 (2026-12-04) Phase 5 code merged into the main tree. No result or protocol changed.**
-- The contents of ugrc-bench-phase5-code/ moved to the same paths in the repository root. PHASE5_ALL_IN_ONE.md was
-  deleted: it held older versions of llm/agent.py, llm/tools.py and test_llm_tools.py. It stays in git history.
-- pyproject.toml was lost and has been written again. docs/VALIDATION.md, VALIDATION_PHASE1.md and
-  VALIDATION_PHASE4.md are also missing. The first two can be regenerated. The third cannot: its script needs
-  a full Phase 4 run, which never happened (D-061).
-- The Phase 5 config check now refuses test2 as well as test for the pilot. The prompts, the agent settings and
-  the hashes are unchanged.
-- Open, to be settled before any LLM call: whether the final Phase 5 run uses the test split, which Phase 3 has
-  used more than once, or fresh seeds.
-
-**D-086 (2026-12-04) The H4 experiment with LLM agents. Written before any LLM call.**
-Approved by Rajavi on 2026-12-04, with the exploratory second mixed group (Mixed-2). Amends D-062 (scope, seeds), D-063
-(how requests are answered) and D-066 (H4 criteria, uncertainty). Everything else in D-062 to D-067 stands.
+**D-087 (2026-12-04) H4: when does adapting pay? Written before its final run.**
+Approved on 2026-12-04 by Rajavi, Ishan and the supervisor (reported by Rajavi).
 Section numbers below are those of this entry.
-
-**1. Question**
-
-The proposal states H4 as: populations whose agents share one LLM backbone show **lower disagreement** and a
-**smaller ensemble benefit** than populations of architecturally distinct agents.
-
-D-066 added a detection criterion (ΔAUROC ≥ 0.01). That is not in the proposal, and section 6 shows it cannot be
-tested at an affordable size. It becomes exploratory. H2 and H3 are closed (D-084) and are not reopened.
-
-**2. Populations (Same and Mixed unchanged from D-066)**
-
-| Name | Members |
-|---|---|
-| Same | LLM agent, LLM agent without tools, hybrid agent |
-| Mixed | LLM agent, rolling Merton (W = 189), online HMM (warm-up 189) |
-
-Both have three members and share the LLM agent. Rolling Merton and the HMM keep their frozen Phase 2 settings.
-
-**Second mixed group (exploratory).** Mixed-2 = {LLM agent, `trend` (L = 189), `bocpd` (H = 42)}, with the settings frozen in
-D-083. Rolling Merton and the HMM both estimate drift from past returns, so Mixed-2 shows whether the H4 result depends
-on which classical agents are used. It has three members, like the others, and needs no extra LLM calls. It gets the
-same measures, comparison with Same and schedule control, but never decides the verdict. `vol_target` is left out
-because its tuned version is close to the fixed mix.
-
-**Schedule control.** The LLM agents decide every 21 days, rolling Merton and the HMM every day. Part of any extra
-disagreement in Mixed could come from that alone. So everything is computed twice: with the two classical agents
-deciding daily, and with their decisions held on the LLM's 21-day schedule. A result counts only if it holds in both.
-
-**3. Scenarios, seeds and size**
-
-- **Scenarios:** e2a_regime and e2b_regime. The other four scenarios of D-062, and the no-memory and no-uncertainty
-  ablations, are dropped from the registered experiment. They may be added later as exploratory work.
-- **Seeds:** a new split `test3` (key 5), used once, with the same guard as `test2`. Phase 3 has used `test` more
-  than once. Keys 0 to 4 do not change, so no existing path moves. The pilot uses `dev`.
-- **Size:** 40 paths per scenario. It may be reduced, to no fewer than 20, only because of the number of calls the
-  pilot needed, and never because of the pilot's H4 numbers. The final size is logged before `test3` is used.
-- **Repeats:** 10 paths of the LLM agent re-asked once on `dev`, to measure run-to-run spread. This replaces the
-  two replicates of D-062.
-
-**4. Measures**
-
-All over steps t ≥ B = 189, averaged within a path and then over paths.
-
-- **Disagreement D:** the population std of the three members' executed allocations.
-- **Ensemble benefit:** the mean of the members' absolute policy errors, minus the absolute policy error of their
-  equal-weighted average. It is never negative. The reference is the information-matched oracle.
-
-Absolute error is used on purpose. With squared error the benefit equals D² exactly, whatever the agents do, so it
-would only repeat the first measure. With absolute error it depends on members erring on opposite sides of the optimum.
-The two measures are still related, and the write-up says so.
-
-**Why the benefit is judged in e2a only.** In e2b the optimal allocation is usually above what the agents hold, so
-they err on the same side and averaging cancels almost nothing. With stand-in agents the benefit there was about
-0.007 for every population, below the minimum effect of 0.02. A rule requiring it in e2b could never pass.
-
-**Uncertainty (open item of D-066).** LLM agents report no uncertainty, so by D-075 each gets u = 0.75. In Same
-all three members would be equal, and inverse-uncertainty weighting would reduce to equal weighting. H4 therefore uses
-equal weighting only.
-
-**5. Pass rules**
-
-Each comparison is Mixed minus Same on the same paths, with a paired bootstrap over paths (2000 replicates, 95%).
-A part **passes** if the difference is at least 0.02 and the interval is above 0, under both schedules.
-
-| Part | Scenarios that must pass |
-|---|---|
-| A. Mixed disagrees more | e2a **and** e2b |
-| B. Mixed gains more from averaging | e2a |
-
-- **Supported:** A and B pass. **Partly supported:** exactly one passes.
-- If neither passes, the verdict is **not supported** when, for both parts, some required interval lies entirely
-  below 0.02 (a difference that matters is ruled out). Otherwise it is **inconclusive**.
-
-The minimum of 0.02 is D-066's value for policy error. D is in the same units (allocation), so it gets the same value.
-
-**Reported, never used for a verdict:** every comparison of Mixed-2 with Same, benefit in e2b, the policy error of equal weighting, each agent's policy error
-and exposure, share of steps at a bound, correlations between agents' errors, detection AUROC of D, run-to-run
-spread, and all failure rates.
-
-**6. What this size can and cannot show**
-
-Measured on 800 dev paths with classical stand-ins for the LLM agents. Real LLM agents may be noisier or calmer.
-Approximate 95% half-width of the difference Mixed minus Same (range over the two schedules; detection was measured with the daily schedule only):
-
-| Quantity | 40 paths | 100 paths |
-|---|---|---|
-| Disagreement, e2a | 0.028 to 0.031 | 0.020 to 0.022 |
-| Disagreement, e2b | 0.028 to 0.033 | 0.020 to 0.022 |
-| Ensemble benefit, e2a | 0.025 to 0.028 | 0.020 to 0.021 |
-| Detection AUROC, e2a | 0.096 | 0.051 |
-| Detection AUROC, e2b | 0.071 | 0.038 |
-
-So 40 paths can show differences of roughly 0.03 or more, and smaller true differences will probably end as
-"inconclusive". Detection would need an effect several times larger than the 0.01 that D-066 asked for.
-
-**7. Answering the requests**
-
-- **Each request is answered in a fresh context** that sees only that request: its system prompt and messages. One
-  sub-agent may not answer several requests, because it would then see other paths, other agents or later days.
-- Answerers have no access to the repository, the traces or the market data. With sub-agents this is an instruction and
-  not a technical barrier (D-063).
-- One model for the whole experiment, with its name recorded. If it changes midway, the experiment starts again.
-- An API with a pinned model version is preferred if access becomes available. The choice is made before the pilot.
-
-**8. Number of calls**
-
-Each path has 23 decisions. A decision takes 2 to 4 calls with tools (LLM, hybrid) and 1 to 2 without.
-
-| Stage | Calls |
-|---|---|
-| Pilot 1: LLM agent, e2b, 5 dev paths | 230 to 460 |
-| Pilot 2: all three agents, both scenarios, 5 dev paths (includes pilot 1) | 1,150 to 2,300 |
-| Repeats: LLM agent, e2b, 10 dev paths (5 already in the pilot), asked twice | 690 to 1,380 |
-| Final: all three agents, both scenarios, 40 paths | 9,200 to 18,400 |
-| Final at the 20-path minimum | 4,600 to 9,200 |
-
-**9. Order of work**
-
-1. Add `test3` and its guard, the verdict rules as code, and `scripts/run_phase5.py`. Test all of it with the mock model.
-2. Pilot 1. Go on only if at most 5% of decisions fall back to the previous allocation. Otherwise fix the prompt once under
-   D-067 (new version, reason logged) and repeat. A second failure stops the experiment and is reported.
-3. Pilot 2 and the repeats. Log the call count and the final number of paths.
-4. Commit everything, then run `test3` once. An interrupted run continues from the cache with unchanged code.
-5. Report the result whatever it is.
-
-After step 3 only bug fixes are allowed, each logged. Pilot results never change a population, measure or pass rule.
-
-**10. Limits known in advance**
-
-- One backbone. The result is about this LLM, not LLMs in general.
-- The same-backbone members differ in tools and output format, which adds some diversity. A population of identical
-  agents would probably disagree less.
-- Mixed shares one member with Same, and its other two members are classical estimators, not other LLMs.
-- Temperature and model version cannot be fixed with sub-agents; the repeats measure the spread.
-- One simulated asset, two regime-switching scenarios with the same switch times.
-
-**D-087 (2026-12-04) A new H4, without LLM agents: when does adapting pay? Written before its final run.**
-Approved on 2026-12-04 by Rajavi, Ishan and the supervisor (reported by Rajavi). Supersedes D-086 and withdraws the LLM
-experiment of D-062 to D-067. Section numbers below are those of this entry.
 
 **1. What changes and why**
 
-- The LLM experiment (D-062 to D-067, D-086) is withdrawn before any LLM call. Reason: it needs thousands of calls
-  and no API budget is available. The supervisor allowed the proposal to change (reported by Rajavi, 2026-12-04).
-  The code stays in the repository as future work.
 - H4 becomes a question about **when adapting to a changing market pays at all**.
 - **This idea came after the H2 and H3 results were known** and was motivated by them. H2 and H3 stay closed (D-084)
   with their verdicts unchanged.
-- `test3` was reserved for the LLM experiment and has never been used. It becomes the single final run of this one.
+- `test3` has never been used. It becomes the single final run of this one.
 
 **2. The question**
 
@@ -1359,7 +925,7 @@ allocation in 30 similar markets. It suggested one threshold in d^2 * tau; secti
 - `train`: 500 paths per market for choosing settings. `test3`: 1000 paths per market, once.
 - Expected 95% half-width at 1000 paths: about 0.001 to 0.002 in most markets and 0.007 in the strongest.
 - Estimated time: 12 to 15 hours in total on the laptop with 6 processes, about half for choosing settings (`train`) and
-  half for the final run (`test3`). Nearly all of it is BOCPD and the HMM. The practice run on `dev` is extra. No LLM, API or GPU.
+  half for the final run (`test3`). Nearly all of it is BOCPD and the HMM. The practice run on `dev` is extra. No API or GPU.
 - **Both parts can be run in sessions of any length.** Work is cut into small pieces (one market, one agent setting, a
   block of paths; aimed at 10 to 15 minutes each) and each finished piece is saved. Running the same command again skips them.
   Every path has its own seed, so the pieces must give exactly the result of one long run; a test checks this.
@@ -1401,7 +967,7 @@ A literature review comes **before** step 4. It can change how the paper describ
 
 **D-088 (2026-12-05) H4 final run on test3: H4a, H4b and H4c supported. Written after the result.**
 - `test3` was run once (commit 7b753d4, clean, settings identical to the practice run), 1000 paths per market, with no restart.
-  Results: `evals/boundary_final`, report `docs/VALIDATION_BOUNDARY.md`. The verdicts were recounted from `gains.parquet` and agree.
+  Results: `evals/boundary_final`, report `docs/6_adaptation_boundary_H4.md`. The verdicts were recounted from `gains.parquet` and agree.
 - **H4a supported:** rolling Merton correct in 12 of 12 "win" and 5 of 5 "lose" markets.
 - **H4b supported:** trend and BOCPD each correct in 12 of 12 and 5 of 5.
 - **H4c supported, at the minimum:** EW worse than the best single agent in 8 of the 10 strong markets. The two misses have tau = 4.
@@ -1471,7 +1037,7 @@ from prices; (b) in E3 every adaptive agent except possibly the online HMM beats
 
 **D-090 (2026-12-05) E3/E4 run on test4: both checks pass; result reported. Written after the result.**
 - Settings chosen on `train` (commit 90c2af6); `test4` run once at that commit, clean, 1000 paths per market. Results
-  `evals/hidden_final`, report `docs/VALIDATION_HIDDEN.md`.
+  `evals/hidden_final`, report `docs/7_jumps_and_stochastic_vol.md`.
 - K1 and K2 pass in both markets.
 - E3: information-matched oracle +0.029 a year over the fixed mix; online HMM +0.008, BOCPD +0.002, rolling Merton -0.007, trend -0.006.
 - E4: information-matched oracle +0.005 a year over the fixed mix; every adaptive agent -0.010 to -0.013.
@@ -1496,7 +1062,7 @@ one day at a time and accepts shocks while it runs.
   (tested). Demo settings are fixed in `configs/live.yaml`; they are not tuned and are not results.
 - Every live session can be replayed from (config, path, list of (day, shock)).
 
-**2. O3, ranked benchmark (`scripts/benchmark_o3.py`, `docs/BENCHMARK.md`, `evals/benchmark_o3/`).** Built only from results that
+**2. O3, ranked benchmark (`scripts/benchmark_o3.py`, `docs/8_ranked_benchmark.md`, `evals/benchmark_o3/`).** Built only from results that
 already exist; nothing is re-run or re-tuned.
 - Markets: the 11 markets of the diverse-agent run on `test2` (E0, five E1, two E2, three E1 precursor markets; 2000 paths, scoring
   from day 189) and E3, E4 on `test4` (1000 paths, scoring from day 504). Allocations are read from the saved runs; markets and

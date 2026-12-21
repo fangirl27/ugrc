@@ -1,4 +1,4 @@
-"""Write docs/VALIDATION_PHASE3.md and its figures from a results directory of
+"""Write docs/4_combining_and_early_warning_H2_H3.md and its figures from a results directory of
 scripts/run_phase3.py (the latest one unless --results is given). Reads only saved
 results; computes nothing new except formatting.
 
@@ -243,8 +243,8 @@ def main() -> None:
                results=R.name, git=git_state(), today=date.today().isoformat(), helpers=dict(
                    table=table, fv=fv, fci=fci, akey=akey, ALLOC_LABEL=ALLOC_LABEL, SIG_LABEL=SIG_LABEL,
                    SCEN_ORDER=SCEN_ORDER, METRIC_LABEL=METRIC_LABEL))
-    (DOCS / "VALIDATION_PHASE3.md").write_text(md, encoding="utf-8")
-    print(f"wrote docs/VALIDATION_PHASE3.md from {R.name}; tests: {tests}")
+    (DOCS / "4_combining_and_early_warning_H2_H3.md").write_text(md, encoding="utf-8")
+    print(f"wrote docs/4_combining_and_early_warning_H2_H3.md from {R.name}; tests: {tests}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Regenerate docs/VALIDATION_PHASE2.md and its figures for the Phase 2 checkpoint:
+"""Regenerate docs/3_agents_hidden_regimes_H1.md and its figures for the Phase 2 checkpoint:
 "the true-parameter HMM agent has near-zero error against the oracle".
 
     python scripts/validate_phase2.py [--workers 2]
@@ -651,8 +651,8 @@ switches are a memoryless Markov chain, so no price-based signal can anticipate 
 
 Run time: {time.time() - t_start:.0f} s.
 """
-    (DOCS / "VALIDATION_PHASE2.md").write_text(md, encoding="utf-8")
-    print(f"wrote docs/VALIDATION_PHASE2.md; checkpoint {'passes' if chk_ok else 'FAILS'}; "
+    (DOCS / "3_agents_hidden_regimes_H1.md").write_text(md, encoding="utf-8")
+    print(f"wrote docs/3_agents_hidden_regimes_H1.md; checkpoint {'passes' if chk_ok else 'FAILS'}; "
           f"all checks {'pass' if checkpoint_ok else 'FAIL'}; {time.time() - t_start:.0f}s")
 
 

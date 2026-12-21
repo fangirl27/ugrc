@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.0", "pyarrow>=14", "pyy
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-rl = ["torch", "stable-baselines3", "gymnasium"]
+
 
 [tool.setuptools.dynamic]
 version = { attr = "bench.__version__" }

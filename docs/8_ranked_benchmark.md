@@ -102,7 +102,7 @@ Tiers are not comparable across markets, and the two measures are never combined
 - **The two measures disagree.** Decision quality counts every miss linearly; growth barely punishes small misses and
   punishes large ones heavily (the flat top of the growth curve). In E2b, for example, trend_189 is in tier 1 for decision
   quality and tier 11 for outcome. `fixed_0.250` is in tier 1 for decision quality in 4 markets but for outcome in 1.
-- **E3 and E4** repeat `docs/VALIDATION_HIDDEN.md`: the online HMM is alone in tier 1 in E3 on both measures, and the fixed mix
+- **E3 and E4** repeat `docs/7_jumps_and_stochastic_vol.md`: the online HMM is alone in tier 1 in E3 on both measures, and the fixed mix
   1.25 is alone in tier 1 in E4 on both.
 - **Quirk:** in e1_jump the full-information oracle's outcome (-0.046 a year) is below every ranked policy, because it knows
   the rules but not that the jump will come (D-004). Oracles are reference lines, not part of the ranking.

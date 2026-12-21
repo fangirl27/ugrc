@@ -63,7 +63,9 @@ svg text { font-family: "Times New Roman", serif; }
 <div class="abstract"><b class="h">Abstract</b>&mdash;When does adapting an investment strategy to a changing market beat
 holding a fixed allocation? Realised returns cannot answer this: at a Sharpe ratio of 0.25, daily return noise is about forty times
 the daily drift. We derive an adaptation boundary for a long-only investor with a leverage cap. It predicts the gain over the best
-fixed allocation from two numbers: the Sharpe-ratio gap between regimes and their expected length. To test it, we build an open
+fixed allocation from two numbers: the Sharpe-ratio gap between regimes and their expected length. In closed form, the gain splits
+into a signal term and an estimation cost that is the same in every market, and without limits adapting pays only when the squared
+gap times the regime length exceeds about 13.4. To test it, we build an open
 simulation benchmark in which the optimal log-utility allocation is known at every step. Two oracles split each policy's shortfall
 into what was unknowable and what the policy lost. One sees the hidden state; the other knows the model but sees only prices. Scoring
 by exact expected log growth has 12 to 3,000 times lower variance than realised returns. All tests use rules fixed in advance and
@@ -96,8 +98,9 @@ return noise, not one noisy realisation. A second oracle knows the model but see
 shortfall was avoidable at all.</p>
 <p>Our contributions are:</p>
 <ol>
-<li><b>An adaptation boundary.</b> For a long-only investor with a leverage cap, it predicts the gain over the best fixed
-allocation before the experiment, from the Sharpe-ratio gap between regimes and their expected length (Section 6.4).</li>
+<li><b>An adaptation boundary.</b> A closed-form gain of adapting over the best fixed allocation that splits into a signal term
+and a market-free estimation cost; without limits it reduces to one number, <i>d</i><sup>2</sup><i>&tau;</i>&nbsp;&asymp;&nbsp;13.4, and
+with limits it predicts the size of the gain before the experiment (Section 5).</li>
 <li><b>A ground-truth benchmark</b> for single-asset dynamic allocation: 13 markets, a 25-market grid, two verified oracles,
 exact expected-growth scoring and a fixed protocol (Sections 3&ndash;4).</li>
 <li><b>Tests of the boundary</b> on fresh data for rolling, trend-following and change-point agents, including fat-tailed
@@ -160,7 +163,7 @@ volatility <i>&sigma;</i>, a fixed allocation grows at the instantaneous rate</p
 <i>&pi;</i>* = clip((<i>&mu;</i>&minus;<i>r</i>)/<i>&sigma;</i><sup>2</sup>, 0, 1.5).<span class="no" style="top:0.55em">(1)</span></div>
 <p class="cont">With the base parameters <i>r</i>&nbsp;=&nbsp;0.03, <i>&mu;</i>&nbsp;=&nbsp;0.08, <i>&sigma;</i>&nbsp;=&nbsp;0.20, the
 optimum is <i>&pi;</i>*&nbsp;=&nbsp;1.25. The growth <i>g</i> is flat near its maximum: holding 0.87 instead of 1.25 costs only
-0.3% a year. This flatness matters for everything that follows.</p>
+0.3% a year. This flatness matters for everything that follows, and Section 5.2 builds on it.</p>
 
 <h3>3.2 Markets</h3>
 <p>Table&nbsp;1 lists the market families. All use daily steps (252 a year) and the base parameters unless stated. E1 markets have
@@ -275,7 +278,7 @@ statistics. We call a difference clear only when its paired 95% interval exclude
 Test sets (<i>test</i>, <i>test2</i> to <i>test5</i>, and one for the calibrated markets) are each reserved for one experiment.
 Before using a test set, we wrote each hypothesis, its metric, minimum effect and pass rule into a dated decision log [29].
 All agent families received the same tuning budget. Runs record configuration hashes and refuse to start the final run from a
-modified checkout. The test suite has 955 tests.</p>
+modified checkout. The test suite has 748 tests.</p>
 
 <figure>
 <img src="figures/fig2_path.svg" alt="Price and allocations on one E2b path">
@@ -299,7 +302,8 @@ when members disagree. Three populations separate &ldquo;more players&rdquo; fro
 mix, rolling Merton, online HMM), P2 (P1 plus volatility target, trend and BOCPD) and P3 (six members of the original three kinds
 with different windows).</p>
 
-<h2>5. Why the Signal Is Weak</h2>
+<h2>5. Theory</h2>
+<h3>5.1 Why the signal is weak</h3>
 <p>With <i>&mu;</i>&nbsp;=&nbsp;0.08 and <i>&sigma;</i>&nbsp;=&nbsp;0.20, the daily mean return is about 0.03% and its daily
 standard deviation about 1.26%: the noise is some 40 times the signal. A drift estimated from <i>T</i> years of data has standard
 error <i>&sigma;</i>/&radic;<i>T</i>, so pinning it down to &plusmn;2.5% a year takes (0.20/0.025)<sup>2</sup>&nbsp;=&nbsp;64 years.
@@ -310,6 +314,78 @@ position limits most of the time.</p>
 information-matched oracle knows the model and reacts within days, but bull-state noise fools it several times. The rolling agent and
 the online HMM must also learn the model, and they swing between the limits.</p>
 
+
+
+<h3>5.2 When adapting pays</h3>
+<p>We now make &ldquo;large and lasting&rdquo; precise. Measure the position in units of risk, <i>x</i>&nbsp;=&nbsp;<i>&pi;&sigma;</i>,
+and let the Sharpe ratio of the current regime be <i>s<sub>t</sub></i>&nbsp;=&nbsp;<i>s&#772;</i>&nbsp;+&nbsp;&frac12;<i>d&thinsp;z<sub>t</sub></i>,
+where <i>z<sub>t</sub></i>&nbsp;&isin;&nbsp;{&minus;1,&nbsp;+1} is a symmetric Markov chain with expected regime length <i>&tau;</i> and
+both regimes have volatility <i>&sigma;</i>. Then (1) reads</p>
+<div class="eq"><i>g</i> = <i>r</i> + &frac12;<i>s<sub>t</sub></i><sup>2</sup> &minus; &frac12;(<i>x</i> &minus; <i>s<sub>t</sub></i>)<sup>2</sup>,<span class="no">(3)</span></div>
+<p class="cont">so an allocation loses half its squared distance to the regime's Sharpe ratio. The best fixed allocation is
+<i>x</i>&nbsp;=&nbsp;<i>s&#772;</i>. A rolling estimate over <i>W</i> years is
+<i>x&#770;<sub>t</sub></i>&nbsp;=&nbsp;<i>s&#772;</i>&nbsp;+&nbsp;&frac12;<i>d&thinsp;z&#772;<sub>t</sub></i>&nbsp;+&nbsp;<i>&epsilon;<sub>t</sub></i>, where
+<i>z&#772;<sub>t</sub></i> is the average of <i>z</i> over the window and <i>&epsilon;<sub>t</sub></i>, the estimation error of a mean
+return over <i>W</i> years, has variance 1/<i>W</i>.</p>
+<p><b>Proposition 1</b> (gain of adapting without limits). With <i>a</i>&nbsp;=&nbsp;2<i>W</i>/<i>&tau;</i>, the expected gain of the
+rolling estimate over the best fixed allocation, per year, is</p>
+<div class="eq"><i>G</i> = <span style="white-space:nowrap"><i>d</i><sup>2</sup>/4 &middot; [1 &minus; (1+<i>a</i>)e<sup>&minus;<i>a</i></sup>]/<i>a</i><sup>2</sup></span> &minus; 1/(2<i>W</i>).<span class="no">(4)</span></div>
+<p class="cont"><i>Proof.</i> <i>Step 1 (loss form).</i> By (3), growth differs between two allocations only through the squared
+distance to <i>s<sub>t</sub></i>, so</p>
+<div class="eq"><i>G</i> = &frac12;E[(<i>s&#772;</i>&minus;<i>s<sub>t</sub></i>)<sup>2</sup>] &minus; &frac12;E[(<i>x&#770;<sub>t</sub></i>&minus;<i>s<sub>t</sub></i>)<sup>2</sup>].</div>
+<p class="cont"><i>Step 2 (fixed allocation).</i> <i>s&#772;</i>&nbsp;&minus;&nbsp;<i>s<sub>t</sub></i>&nbsp;=&nbsp;&minus;&frac12;<i>d&thinsp;z<sub>t</sub></i> and
+<i>z<sub>t</sub></i><sup>2</sup>&nbsp;=&nbsp;1, so the first term is <i>d</i><sup>2</sup>/8.</p>
+<p class="cont"><i>Step 3 (adaptive allocation).</i> <i>x&#770;<sub>t</sub></i>&nbsp;&minus;&nbsp;<i>s<sub>t</sub></i>&nbsp;=&nbsp;&frac12;<i>d</i>(<i>z&#772;</i><sub><i>t</i></sub>&minus;<i>z<sub>t</sub></i>)&nbsp;+&nbsp;<i>&epsilon;<sub>t</sub></i>,
+and <i>&epsilon;</i> has mean zero and is independent of <i>z</i>. Writing <i>C</i>&nbsp;=&nbsp;E[<i>z&#772;</i><sub><i>t</i></sub><i>z<sub>t</sub></i>] and
+<i>V</i>&nbsp;=&nbsp;E[<i>z&#772;</i><sub><i>t</i></sub><sup>2</sup>],</p>
+<div class="eq">E[(<i>x&#770;<sub>t</sub></i>&minus;<i>s<sub>t</sub></i>)<sup>2</sup>] = <i>d</i><sup>2</sup>/4 &middot; (<i>V</i> &minus; 2<i>C</i> + 1) + 1/<i>W</i>,</div>
+<div class="eq"><i>G</i> = <i>d</i><sup>2</sup>/8 &middot; (2<i>C</i> &minus; <i>V</i>) &minus; 1/(2<i>W</i>).</div>
+<p class="cont"><i>Step 4 (memory of the chain).</i> The chain switches with rate 1/<i>&tau;</i>, so
+E[<i>z<sub>t</sub>z<sub>t&minus;u</sub></i>]&nbsp;=&nbsp;e<sup>&minus;2<i>u</i>/<i>&tau;</i></sup>. Averaging over the window, with
+<i>a</i>&nbsp;=&nbsp;2<i>W</i>/<i>&tau;</i>,</p>
+<div class="eq"><i>C</i> = (1/<i>W</i>)&thinsp;&int;<sub>0</sub><sup><i>W</i></sup> e<sup>&minus;2<i>u</i>/<i>&tau;</i></sup>d<i>u</i> = (1&minus;e<sup>&minus;<i>a</i></sup>)/<i>a</i>,</div>
+<div class="eq"><i>V</i> = (2/<i>W</i><sup>2</sup>)&thinsp;&int;<sub>0</sub><sup><i>W</i></sup>(<i>W</i>&minus;<i>u</i>)&thinsp;e<sup>&minus;2<i>u</i>/<i>&tau;</i></sup>d<i>u</i> = 2(<i>a</i>&minus;1+e<sup>&minus;<i>a</i></sup>)/<i>a</i><sup>2</sup>.</div>
+<p class="cont"><i>Step 5 (combine).</i> Subtracting,</p>
+<div class="eq">2<i>C</i> &minus; <i>V</i> = 2[<i>a</i>(1&minus;e<sup>&minus;<i>a</i></sup>) &minus; (<i>a</i>&minus;1+e<sup>&minus;<i>a</i></sup>)]/<i>a</i><sup>2</sup></div>
+<div class="eq">= 2[1 &minus; (1+<i>a</i>)e<sup>&minus;<i>a</i></sup>]/<i>a</i><sup>2</sup>,</div>
+<p class="cont">and substituting into Step 3 gives (4). &#9633;</p>
+<p>The two terms of (4) separate signal from noise. The first is the drift signal the window captures, net of staleness; it
+depends on the market only through <i>d</i> and the ratio <i>W</i>/<i>&tau;</i>. The second, 1/(2<i>W</i>), is the cost of
+estimating a mean from <i>W</i> years of returns, and it is the same in every market.</p>
+<p><b>Corollary 1</b> (the boundary). Adapting with some window beats the best fixed allocation if and only if</p>
+<div class="eq"><i>d</i><sup>2</sup><i>&tau;</i> &gt; 4 / max<sub><i>a</i></sub>[(1&minus;e<sup>&minus;<i>a</i></sup>)/<i>a</i> &minus; e<sup>&minus;<i>a</i></sup>] &asymp; 13.4,<span class="no">(5)</span></div>
+<p class="cont"><i>Proof.</i> Write <i>W</i>&nbsp;=&nbsp;<i>a&tau;</i>/2, so the estimation cost is 1/(2<i>W</i>)&nbsp;=&nbsp;1/(<i>a&tau;</i>).
+By (4), <i>G</i>&nbsp;&gt;&nbsp;0 exactly when</p>
+<div class="eq"><i>d</i><sup>2</sup>/4 &middot; [1&minus;(1+<i>a</i>)e<sup>&minus;<i>a</i></sup>]/<i>a</i><sup>2</sup> &gt; 1/(<i>a&tau;</i>)</div>
+<div class="eq">&hArr;&ensp; <i>d</i><sup>2</sup><i>&tau;</i> &gt; 4/<i>h</i>(<i>a</i>),&ensp; <i>h</i>(<i>a</i>) = (1&minus;e<sup>&minus;<i>a</i></sup>)/<i>a</i> &minus; e<sup>&minus;<i>a</i></sup>.</div>
+<p class="cont">Some window pays if and only if <i>d</i><sup>2</sup><i>&tau;</i> exceeds the smallest value of 4/<i>h</i>, that is, at the
+<i>a</i> that maximises <i>h</i>. Setting <i>h</i>&prime;(<i>a</i>)&nbsp;=&nbsp;0 gives</p>
+<div class="eq">e<sup><i>a</i></sup> = 1 + <i>a</i> + <i>a</i><sup>2</sup>,&ensp; so&ensp; <i>a</i>* &asymp; 1.79,</div>
+<div class="eq"><i>h</i>(<i>a</i>*) &asymp; 0.298&ensp; and&ensp; 4/<i>h</i>(<i>a</i>*) &asymp; 13.4,</div>
+<p class="cont">and the best window is <i>W</i>*&nbsp;=&nbsp;<i>a</i>*<i>&tau;</i>/2&nbsp;&asymp;&nbsp;0.9<i>&tau;</i>. &#9633;</p>
+<p>The market enters (5) only through <i>d</i><sup>2</sup><i>&tau;</i>, the squared Sharpe-ratio gap times the regime length: the
+signal-to-noise ratio of one regime. The drift level, volatility and interest rate drop out. An exponentially weighted estimate
+with mean age <i>W</i> gives, by the same steps, <i>C</i>&nbsp;=&nbsp;<i>V</i>&nbsp;=&nbsp;1/(1+<i>a</i>) and estimation variance
+1/(2<i>W</i>), so <i>G</i>&nbsp;=&nbsp;<i>d</i><sup>2</sup>/[8(1+<i>a</i>)]&nbsp;&minus;&nbsp;1/(2<i>a&tau;</i>). It pays when
+<i>d</i><sup>2</sup><i>&tau;</i>&nbsp;&gt;&nbsp;4(1+<i>a</i>)/<i>a</i>, which falls towards 4 as the memory lengthens, consistent with
+[15]. At a Sharpe-ratio gap of 1, regimes must therefore last 4 to 13 years before adapting can pay.</p>
+<p><b>Position limits.</b> With limits [0,&nbsp;<i>x&#773;</i>] there is no closed form, so we compute <i>G</i> numerically by clipping
+<i>x&#770;<sub>t</sub></i> and averaging over the exact distribution of regime occupation times (Section 6.4). Limits work in favour of
+adapting. Growth (3) is concave, so inside the limits the loss of any allocation is bounded by a constant of the market, while the
+unconstrained estimation cost 1/(2<i>W</i>) grows without bound as the window shortens. At <i>d</i>&nbsp;=&nbsp;1 and
+<i>&tau;</i>&nbsp;=&nbsp;2 years, for example, <i>d</i><sup>2</sup><i>&tau;</i>&nbsp;=&nbsp;2 lies far below (5) and every unconstrained
+window loses, yet with the limits of Section 3.1 the predicted gain is +0.37% a year.</p>
+
+<h3>5.3 What is new</h3>
+<p>That adapting needs a strong and lasting change is known [7, 15]. Our contribution is to make it a
+prediction that can fail. <i>First</i>, we measure the gain against the best fixed allocation, the constant-rebalanced portfolio of
+online portfolio selection [24], rather than against cash or the strategy's own growth rate, so the gain isolates the value of
+adapting from the value of being invested. <i>Second</i>, the gain splits exactly into a signal term and an estimation cost that is the
+same in every market (Proposition 1). <i>Third</i>, without limits the boundary is a single, market-free number,
+<i>d</i><sup>2</sup><i>&tau;</i>&nbsp;&asymp;&nbsp;13.4, so it can be checked in any market from two estimates (Section 6.7).
+<i>Fourth</i>, with position limits the same calculation predicts the size of the gain, not just its sign, before any experiment.
+<i>Fifth</i>, we test the prediction on agents it was not derived for (trend, BOCPD) and on markets it does not model (fat tails,
+unequal regime lengths, volatility that changes with the regime). The rest of the paper is that test.</p>
 
 <h2>6. Results</h2>
 <h3>6.1 Adaptation after shocks (H1)</h3>
@@ -348,23 +424,17 @@ of volatility.</p>
 
 
 <h3>6.4 The adaptation boundary (H4)</h3>
-<p>Sections 5&ndash;6.3 suggest a common cause: the information that adaptive agents chase is too weak relative to the noise. H4
-turns this into a quantitative prediction, specified before its test.</p>
+<p>Sections 5.1 and 6.1&ndash;6.3 suggest a common cause: the information that adaptive agents chase is too weak relative to the
+noise. H4 tests the quantitative prediction of Section 5.2, specified before its test.</p>
 <p><b>Markets.</b> Two hidden regimes have equal volatility (0.20) and equal expected length <i>&tau;</i>. Their drifts are
 0.08&nbsp;&plusmn;&nbsp;0.1<i>d</i>, so <i>d</i> is the Sharpe-ratio gap; the average Sharpe ratio is 0.25 and the best fixed
 allocation is 1.25. A 5&times;5 grid, <i>d</i>&nbsp;&isin;&nbsp;{0.5,&nbsp;1,&nbsp;1.5,&nbsp;2,&nbsp;3} and
 <i>&tau;</i>&nbsp;&isin;&nbsp;{0.25,&nbsp;0.5,&nbsp;1,&nbsp;2,&nbsp;4} years, gives 25 markets of eight years. Scoring starts after
 a two-year burn-in.</p>
-<p><b>Prediction.</b> In units of allocation times volatility, the optimal position in each regime equals its Sharpe ratio. A
-rolling estimate over <i>W</i> years is the average Sharpe ratio over the window plus Gaussian noise with standard deviation
-1/&radic;<i>W</i>. We clip it to the limits and average over the exact distribution of regime occupation times to get the expected
-growth. Subtracting the growth of the best fixed allocation gives the predicted gain <i>G</i>(<i>d</i>,&nbsp;<i>&tau;</i>) at the best
-window. Without limits the result is a single threshold: with <i>a</i>&nbsp;=&nbsp;2<i>W</i>/<i>&tau;</i>, a flat window pays when</p>
-<div class="eq"><i>d</i><sup>2</sup><i>&tau;</i> &gt; 4 / max<sub><i>a</i></sub>[(1&minus;e<sup>&minus;<i>a</i></sup>)/<i>a</i> &minus; e<sup>&minus;<i>a</i></sup>] &asymp; 13.4,<span class="no">(3)</span></div>
-<p class="cont">with best window about 0.9<i>&tau;</i>. For an exponentially weighted rule the same calculation gives
-<i>d</i><sup>2</sup><i>&tau;</i>&nbsp;&gt;&nbsp;4, consistent with [15]. With limits the boundary is no longer one number.
-Clipping removes the worst estimation errors, so adapting pays earlier, and the boundary also depends on the limits and the average
-Sharpe ratio. We therefore use <i>G</i> itself (Fig.&nbsp;4).</p>
+<p><b>Prediction.</b> For each market we computed the gain of Section 5.2 with the limits of Section 3.1: the rolling estimate is
+clipped to [0,&nbsp;1.5], growth is averaged over the exact distribution of regime occupation times, and the best window of the
+tuning grid is used. This gives the predicted gain <i>G</i>(<i>d</i>,&nbsp;<i>&tau;</i>) of rolling Merton over the best fixed
+allocation, fixed before the experiment (Fig.&nbsp;4).</p>
 
 
 <figure>
@@ -491,7 +561,7 @@ Asia-Pacific and the Americas, with Yahoo Finance closes from 1960 (or the first
 US Treasury bill. A single history is far too short to score an agent, so each fit only sets the parameters of a simulated market in
 which the answer is again known. This is a calibrated simulation, not a test on real returns. Every index splits into a calm regime
 (volatility 10&ndash;17%) and a turbulent one (26&ndash;48%; Bovespa 22% and 62%). Each regime lasts from two weeks to six months,
-so the real markets sit close to the H4 boundary (Fig.&nbsp;8a). We apply the formula of Section&nbsp;6.4 with each market's own
+so the real markets sit close to the H4 boundary (Fig.&nbsp;8a). We apply the formula of Section&nbsp;5.2 with each market's own
 average Sharpe ratio, pooled volatility and unequal regime lengths. It predicts 9 markets &ldquo;win&rdquo;, 12 &ldquo;lose&rdquo;
 and 3 too close. Each agent keeps the settings of the nearest H4 market, with nothing tuned, and runs once on 1,000 fresh paths per
 market. An agent passes if at least 75% of its deciding markets are correct in the sense of Section&nbsp;6.4. We fixed rules and data
@@ -566,7 +636,8 @@ demonstration, not a source of results.</p>
 <h2>10. Conclusion</h2>
 <p>We asked when adapting an investment strategy beats a fixed allocation. The answer rests on three kinds of evidence of
 different strength. <i>Derived:</i> for a long-only investor with a leverage cap, the expected gain of a rolling estimate over the
-best fixed allocation follows from two numbers, the Sharpe-ratio gap between regimes and their expected length. <i>Shown in
+best fixed allocation follows in closed form from two numbers, the Sharpe-ratio gap between regimes and their expected length;
+without limits, adapting pays only when the squared gap times the regime length exceeds about 13.4. <i>Shown in
 simulation:</i> this boundary, computed before the experiment, predicts the sign and size of the gain for agents of three kinds, and
 it holds under fat-tailed returns and unequal regime lengths. In markets calibrated to 24 real indices all its &ldquo;adapt&rdquo;
 calls hold, while near the boundary it is too pessimistic. In the same simulated markets, uncertainty-aware combination and agent

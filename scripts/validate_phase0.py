@@ -1,4 +1,4 @@
-"""Regenerate docs/VALIDATION.md and its figures for the Phase 0 checkpoint.
+"""Regenerate docs/1_simulator_and_oracle.md and its figures for the Phase 0 checkpoint.
 
     python scripts/validate_phase0.py
 
@@ -277,7 +277,7 @@ from that view (array bases included) holds a future price; changing anything af
 leaves every decision up to t unchanged, for agents and for the oracle; the oracle
 holds its pre-shock allocation through τ−1 on every path.
 """
-    out = DOCS / "VALIDATION.md"
+    out = DOCS / "1_simulator_and_oracle.md"
     out.write_text(md, encoding="utf-8")
     # Only the path is printed: the report holds symbols such as π that a Windows console (cp1252) cannot show.
     print(f"Report written to {out}")

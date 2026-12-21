@@ -1,4 +1,4 @@
-"""Tables for docs/VALIDATION_HIDDEN.md from evals/hidden_final (D-089). Prints markdown; changes nothing.
+"""Tables for docs/7_jumps_and_stochastic_vol.md from evals/hidden_final (D-089). Prints markdown; changes nothing.
 
     python scripts/report_hidden.py [results_dir] > tables.md
 """
