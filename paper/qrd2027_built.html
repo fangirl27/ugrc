@@ -60,20 +60,20 @@ svg text { font-family: "Times New Roman", serif; }
   <div class="affil">Indian Institute of Technology Madras, Chennai, India</div>
 </div>
 
-<div class="abstract"><b class="h">Abstract</b>&mdash;Judging an investment strategy by its realised return mixes skill with luck: at a
-Sharpe ratio of 0.25, daily return noise is about forty times the daily drift. We build an open simulation benchmark in which the
-optimal log-utility allocation is known at every step, so every decision of every policy can be scored exactly. It spans constant,
-shocked, regime-switching, jump and stochastic-volatility markets, and provides two oracles, one that sees the hidden state and one
-that knows the model but sees only prices, so that each policy's shortfall splits into what was unknowable and what the policy lost.
-Policies are scored by exact expected log growth, which has 12 to 3,000 times lower variance than realised returns. Using
-pre-specified protocols and disjoint seed splits, we evaluate six families of adaptive investors and four ways of combining them.
-Weighting members by their uncertainty or disagreement adds nothing beyond plain averaging, and disagreement between agents is no
-early warning of deterioration (detection AUROC 0.52&ndash;0.55, against 0.85&ndash;1.00 for rolling volatility). We explain both
-findings with an adaptation boundary computed before the experiment: for a long-only investor with a leverage cap, the gain from
-adapting over the best fixed allocation is a function of the Sharpe-ratio gap between regimes and their expected length. Across 25
-markets with 1,000 fresh paths each, the predicted sign is confirmed in all 17 deciding markets for three different kinds of
-agent, and predicted and measured gains correlate at 0.999. Where adapting pays most, averaging agents costs return. Code, configurations
-and results are public.</div>
+<div class="abstract"><b class="h">Abstract</b>&mdash;When does adapting an investment strategy to a changing market beat
+holding a fixed allocation? Realised returns cannot answer this: at a Sharpe ratio of 0.25, daily return noise is about forty times
+the daily drift. We derive an adaptation boundary that predicts, before any experiment, the gain of an adaptive long-only investor
+with a leverage cap over the best fixed allocation, from the Sharpe-ratio gap between regimes and their expected length. To test it we
+build an open simulation benchmark in which the optimal log-utility allocation is known at every step. Two oracles, one that sees the
+hidden state and one that knows the model but sees only prices, split each policy's shortfall into what was unknowable and what the
+policy lost, and scoring by exact expected log growth has 12 to 3,000 times lower variance than realised returns. Under protocols
+fixed in advance and on fresh seeds, the predicted sign is confirmed in all 17 deciding markets for three different kinds of agent,
+with predicted and measured gains correlating at 0.999, and the boundary holds under fat-tailed returns and unequal regime lengths. In
+markets calibrated to 24 real equity indices every predicted gain from adapting is realised, while near the boundary the formula is
+too pessimistic. The boundary is consistent with two negative results: weighting agents by their uncertainty or disagreement adds
+nothing beyond plain averaging, and disagreement is no early warning of deterioration (AUROC 0.52&ndash;0.55, against
+0.85&ndash;1.00 for rolling volatility). Where adapting pays most, averaging agents costs return. Code, configurations and results are
+public.</div>
 <div class="keywords"><b><i>Keywords</i></b>&mdash;portfolio choice, regime switching, estimation risk, Merton problem, forecast
 combination, change-point detection, benchmarking, pre-registration.</div>
 <div class="rule"></div>
@@ -86,23 +86,26 @@ ratios the two are almost impossible to separate from realised returns: an equit
 data before its mean return is known to within a few percent a year [1]. This makes it hard to answer basic questions about adaptive
 investors, the ones that re-estimate the market as it changes. Do they react to a crash fast enough? Does combining several of them
 help? Is their disagreement a useful warning sign? And, most basically, when is adapting worth it at all?</p>
-<p>We approach these questions with a benchmark in which the right answer is known. Prices come from a simulator whose parameters
-and hidden states are recorded, so the optimal log-utility allocation can be computed at every step. Every decision of every policy
-can then be scored against it, and the score can be taken in expectation over the return noise rather than from one noisy
-realisation. A second oracle that knows the model but sees only prices tells us how much of each policy's shortfall could have been
-avoided at all.</p>
+<p>We focus on the last question: <i>when does adapting beat a fixed allocation?</i> We answer it with a formula, and test the
+formula where the right answer is known. Prices come from a simulator whose parameters and hidden states are recorded, so the optimal
+log-utility allocation can be computed at every step. Every decision of every policy can then be scored against it, and the score
+can be taken in expectation over the return noise rather than from one noisy realisation. A second oracle that knows the model but
+sees only prices tells us how much of each policy's shortfall could have been avoided at all.</p>
 <p>Our contributions are:</p>
 <ol>
-<li><b>A ground-truth benchmark</b> for single-asset dynamic allocation with 13 markets and a 25-market grid, two verified oracles, exact
-expected-growth scoring and a fixed evaluation protocol (Sections 3&ndash;4).</li>
-<li><b>Evidence on combining and early warning.</b> Uncertainty- and disagreement-aware allocators do no better than an equal-weight
-average, and agent disagreement detects deterioration no better than chance once volatility is accounted for (Section 6.2&ndash;6.3).</li>
-<li><b>A pre-computed adaptation boundary</b> for a long-only, leverage-capped investor, confirmed on fresh data for rolling,
-trend-following and change-point agents, with a measured cost of averaging across the map (Section 6.4).</li>
-<li><b>Results on jump and stochastic-volatility markets</b> and a tiered ranking of every price-only policy (Sections 6.5&ndash;6.6).</li>
+<li><b>An adaptation boundary</b> that predicts, before the experiment, the gain of an adaptive long-only, leverage-capped investor
+over the best fixed allocation from the Sharpe-ratio gap between regimes and their expected length (Section 6.4).</li>
+<li><b>A ground-truth benchmark</b> for single-asset dynamic allocation with 13 markets and a 25-market grid, two verified oracles that
+separate unknowable from avoidable shortfall, exact expected-growth scoring and a fixed evaluation protocol (Sections 3&ndash;4).</li>
+<li><b>Tests of the boundary</b> on fresh data for rolling, trend-following and change-point agents, under fat-tailed returns and
+unequal regime lengths, and in markets calibrated to 24 real equity indices (Sections 6.4 and 6.7).</li>
+<li><b>What the boundary explains.</b> Uncertainty- and disagreement-aware allocators do no better than an equal-weight average,
+disagreement is no early warning in our markets, and averaging costs return where adapting pays; with results on jump and
+stochastic-volatility markets and a ranking of every price-only policy (Sections 6.2&ndash;6.3, 6.5&ndash;6.6).</li>
 </ol>
 <p class="cont">Every hypothesis test was specified, with its pass rule, before the data it uses was generated; each final test split
-was used once.</p>
+was used once. We keep three levels of evidence apart: what is derived, what is shown in simulation, and what we expect of real
+markets but have not tested.</p>
 
 <h2>2. Related Work</h2>
 <p><b>Optimal allocation and estimation risk.</b> For log utility and a constant market the optimal fraction in the risky asset is
@@ -123,8 +126,23 @@ limits, computed before the experiment, and test whether agents it was not compu
 portfolio rules helps when estimation error is large [20]. Online weighting by past performance [21] and change-point methods such as
 CUSUM [22] and Bayesian online change-point detection [23] are standard tools. We test whether disagreement between agents adds to
 them.</p>
+<p><b>Online portfolio selection.</b> Universal portfolios [24] and their successors [25] guarantee wealth close to the
+best constant-rebalanced portfolio in hindsight, whatever the market. That comparison is our best fixed allocation; we ask instead
+by how much an adaptive investor beats it in expectation, and predict the answer in advance.</p>
 <p><b>Benchmarks.</b> Back-tests on historical data cannot say what the best decision was. Simulated markets with an oracle make this
-possible; our benchmark records the full ground truth and uses it both to score and to split shortfall into unknowable and lost.</p>
+possible; our benchmark records the full ground truth and uses it both to score and to split shortfall into unknowable and lost. Table&nbsp;2 summarises what this adds.</p>
+<div class="tbl">
+<div class="tcap"><b>Table 2.</b> What existing approaches measure, and what this benchmark adds.</div>
+<table>
+<thead><tr><th>Approach</th><th>Measures</th><th>Added here</th></tr></thead>
+<tbody>
+<tr><td>Historical back-test</td><td>realised return on one history</td><td>exact score of every decision</td></tr>
+<tr><td>Regime-switching allocation [9, 10]</td><td>value of a regime model in fitted data</td><td>which agents capture it, and how much was knowable</td></tr>
+<tr><td>Online portfolio selection [24, 25]</td><td>worst-case regret to the best constant portfolio</td><td>expected gain over it, predicted in advance</td></tr>
+<tr><td>Forecast combination [18, 19]</td><td>accuracy of combined forecasts</td><td>cost of combining agents, by signal strength</td></tr>
+<tr><td>Change-point detection [22, 23]</td><td>delay and false alarms</td><td>warning added by disagreement</td></tr>
+</tbody></table>
+</div>
 
 <h2>3. The Benchmark</h2>
 <h3>3.1 Investor problem</h3>
@@ -144,7 +162,7 @@ optimum is <i>&pi;</i>*&nbsp;=&nbsp;1.25. Note that <i>g</i> is flat near its ma
 one scheduled shock at day 252 of a two-year path; the precursor family adds a crash at day 315 preceded by a slow erosion of the
 drift, a rise in volatility, or nothing. E2 markets switch between a bull and a bear state following a hidden Markov chain. E3 adds
 compensated jumps whose frequency depends on the hidden state, so each state keeps its mean return. E4 has constant drift and a
-variance that follows a CIR process [24], discretised as a reversible 15-state chain so that the exact filter remains available.</p>
+variance that follows a CIR process [26], discretised as a reversible 15-state chain so that the exact filter remains available.</p>
 
 <div class="tbl">
 <div class="tcap"><b>Table 1.</b> Market families. Durations are expected regime lengths in trading days.</div>
@@ -238,13 +256,13 @@ expected terminal log wealth on any path. The filter agrees with brute-force enu
 of each step, <i>R</i> has 12 to 3,000 times lower variance than the regret of realised terminal wealth, and it agrees with it in
 expectation (checked by <i>z</i>-tests). We also report <b>policy error</b>, the mean of |<i>&pi;<sub>t</sub></i>&minus;<i>&pi;</i>*<sub><i>t</i></sub>|;
 <b>adaptation latency</b>, the time after a shock until a policy stays within 0.1 of the reference for 10 days, with a
-Kaplan&ndash;Meier median [25] so that paths that never recover are kept as censored; and <b>detection AUROC</b> for alarm signals.
-All comparisons are paired over paths, with 95% bootstrap intervals [26].</p>
+Kaplan&ndash;Meier median [27] so that paths that never recover are kept as censored; and <b>detection AUROC</b> for alarm signals.
+All comparisons are paired over paths, with 95% bootstrap intervals [28].</p>
 
 <h3>3.5 Protocol</h3>
 <p>Seeds are split into disjoint sets: <i>train</i> and <i>val</i> for choosing settings, <i>dev</i> for checks, and four test sets
 (<i>test</i>, <i>test2</i>, <i>test3</i>, <i>test4</i>), each reserved for one experiment. Every hypothesis, its metric, minimum effect
-and pass rule was written into a dated decision log before its test set was used [27]. All agent families received the same
+and pass rule was written into a dated decision log before its test set was used [29]. All agent families received the same
 tuning budget. Runs record configuration hashes and refuse to start the final run from a modified checkout. The test suite has 932
 tests.</p>
 
@@ -259,9 +277,9 @@ state. Even the information-matched oracle is fooled by noise; learning agents s
 <ul>
 <li><b>Fixed mix</b> holds a constant fraction.</li>
 <li><b>Rolling Merton</b> plugs rolling-window estimates of <i>&mu;</i> and <i>&sigma;</i> into (1).</li>
-<li><b>Online HMM</b> refits a two-state Gaussian HMM [28] on past returns and holds the filtered optimum.</li>
-<li><b>Volatility target</b> scales exposure inversely to recent volatility [29].</li>
-<li><b>Trend</b> follows exponentially weighted moving-average signals [30].</li>
+<li><b>Online HMM</b> refits a two-state Gaussian HMM [30] on past returns and holds the filtered optimum.</li>
+<li><b>Volatility target</b> scales exposure inversely to recent volatility [31].</li>
+<li><b>Trend</b> follows exponentially weighted moving-average signals [32].</li>
 <li><b>BOCPD</b> estimates the drift since the last detected change point [23].</li>
 </ul>
 <p class="cont">Four allocators combine a population of players: <b>EW</b> (equal weights), <b>IU</b> (weights inversely proportional to each
@@ -359,7 +377,8 @@ with <i>G</i>&nbsp;&ge;&nbsp;1%, the equal-weight average of the four adaptive a
 1,000 paths per market of the never-used <i>test3</i> split, once.</p>
 
 <div class="tbl">
-<div class="tcap"><b>Table 2.</b> H4 verdicts on <i>test3</i> (17 deciding markets: 12 win, 5 lose).</div>
+<div class="tcap"><b>Table 3.</b> H4 verdicts on <i>test3</i> (17 deciding markets: 12 win, 5 lose), and the robustness test on
+<i>test5</i> (fat tails: 16 win, 7 lose; unequal lengths: 13 win, 10 lose).</div>
 <table>
 <thead><tr><th>Claim</th><th>Rule</th><th class="n">Result</th><th>Verdict</th></tr></thead>
 <tbody>
@@ -367,6 +386,13 @@ with <i>G</i>&nbsp;&ge;&nbsp;1%, the equal-weight average of the four adaptive a
 <tr><td>H4b trend</td><td>&ge;&nbsp;10/12 and 4/5</td><td class="n">12/12, 5/5</td><td class="ok">supported</td></tr>
 <tr><td>H4b BOCPD</td><td>&ge;&nbsp;10/12 and 4/5</td><td class="n">12/12, 5/5</td><td class="ok">supported</td></tr>
 <tr><td>H4c averaging</td><td>&ge;&nbsp;8/10 worse by 0.2%</td><td class="n">8/10</td><td class="ok">supported</td></tr>
+<tr><td colspan="4"><i>Robustness (rule: at most one miss per side)</i></td></tr>
+<tr><td>Fat tails, rolling Merton</td><td>&le;&nbsp;1 miss per side</td><td class="n">16/16, 7/7</td><td class="ok">supported</td></tr>
+<tr><td>Fat tails, trend</td><td>&le;&nbsp;1 miss per side</td><td class="n">16/16, 7/7</td><td class="ok">supported</td></tr>
+<tr><td>Fat tails, BOCPD</td><td>&le;&nbsp;1 miss per side</td><td class="n">15/16, 7/7</td><td class="ok">supported</td></tr>
+<tr><td>Unequal, rolling Merton</td><td>&le;&nbsp;1 miss per side</td><td class="n">12/13, 10/10</td><td class="ok">supported</td></tr>
+<tr><td>Unequal, trend</td><td>&le;&nbsp;1 miss per side</td><td class="n">13/13, 9/10</td><td class="ok">supported</td></tr>
+<tr><td>Unequal, BOCPD</td><td>&le;&nbsp;1 miss per side</td><td class="n">12/13, 10/10</td><td class="ok">supported</td></tr>
 </tbody></table>
 </div>
 
@@ -375,6 +401,15 @@ average over all 25 markets, the correlation is 0.9994, and the prediction falls
 (Fig.&nbsp;5). Trend and BOCPD were on the predicted side in all 17 deciding markets; the narrowest call was BOCPD at
 <i>d</i>&nbsp;=&nbsp;1.5, <i>&tau;</i>&nbsp;=&nbsp;0.5 (lower bound +0.16%). Trend beats rolling Merton in 21 of 25 markets and is
 already ahead of the fixed allocation in both &ldquo;too close&rdquo; markets, consistent with the lower threshold for exponentially weighted rules.</p>
+<p><b>The boundary survives a change of market model.</b> H4a tests the calculation in the markets it was made for. In a further
+test, fixed before its single run on the fresh <i>test5</i> split (1,000 paths per market), we changed the markets in two ways the
+formula does not model. <i>Fat tails:</i> Student-<i>t</i> return noise with 4 degrees of freedom, scaled to the same variance, with
+the H4 map unchanged. <i>Unequal lengths:</i> bull regimes lasting 1.5<i>&tau;</i> and bear regimes 0.5<i>&tau;</i>, with the same
+mean drift and gap, and the map recomputed for the new occupation times. The agents kept their H4 settings, and an agent passed if it
+was wrong in at most one win and one lose market. All three agents passed both tests (Table&nbsp;3): 68 of 69 calls were right with
+fat tails and 66 of 69 with unequal lengths, and predicted and measured gains correlated at 0.99 or more. Unequal lengths move the
+boundary: at <i>d</i>&nbsp;=&nbsp;1, <i>&tau;</i>&nbsp;=&nbsp;2 the call changes from win to lose, and rolling Merton and BOCPD lost
+as newly predicted, while trend broke even.</p>
 
 
 <p><b>The model-learning agent needs more.</b> The online HMM, reported but not part of any verdict, is correct in 9 of 12 win and 5 of
@@ -418,7 +453,7 @@ references (equal-weight average and information-matched oracle).</figcaption>
 leads tier 1, every policy whose paired 95% interval against the leader contains zero joins it, and the rule repeats on the rest.
 Decision quality (policy error) and outcome (expected log growth) are ranked separately and never combined.</p>
 <div class="tbl">
-<div class="tcap"><b>Table 3.</b> Tier-1 policies on outcome (expected log growth).</div>
+<div class="tcap"><b>Table 4.</b> Tier-1 policies on outcome (expected log growth).</div>
 <table>
 <thead><tr><th>Markets</th><th>Tier 1</th></tr></thead>
 <tbody>
@@ -436,7 +471,7 @@ growth barely punishes small misses and punishes large ones heavily (the flat to
 
 <h3>6.7 Markets calibrated to real indices</h3>
 <p>The H4 markets were chosen by us. To test the boundary where real markets lie, we fitted a two-regime model with a separate
-volatility in each regime [31] to the daily excess returns of 24 equity indices (United States, India, Europe,
+volatility in each regime [33] to the daily excess returns of 24 equity indices (United States, India, Europe,
 Asia-Pacific and the Americas; Yahoo Finance closes, 1960 or the first available date to December 2026, over the 13-week US
 Treasury bill). A single history is far too short to score an agent, so each fit only sets the parameters of a simulated market,
 in which the answer is again known; this is a calibrated simulation, not a test on real returns. Every index splits into a calm
@@ -448,7 +483,7 @@ agent passed if at least 75% of its deciding markets were correct in the sense o
 before the run.</p>
 
 <div class="tbl">
-<div class="tcap"><b>Table 4.</b> Calibrated markets: correct calls (21 deciding markets: 9 win, 12 lose).</div>
+<div class="tcap"><b>Table 5.</b> Calibrated markets: correct calls (21 deciding markets: 9 win, 12 lose).</div>
 <table>
 <thead><tr><th>Agent</th><th class="n">Win</th><th class="n">Lose</th><th class="n">Corr.</th><th>Verdict</th></tr></thead>
 <tbody>
@@ -477,11 +512,11 @@ against measured gain over the best fixed allocation, 1,000 paths per market; da
 </figure>
 
 <h2>7. Discussion</h2>
-<p>One mechanism explains the results: the signal adaptive agents chase is weak relative to the noise. Where it is weak, estimation
+<p>One mechanism is consistent with all the results: the signal adaptive agents chase is weak relative to the noise. Where it is weak, estimation
 error dominates, agents swing between their limits, their disagreement mostly reflects noise and volatility, and averaging helps only
 because it cancels noise. Where it is strong and lasting, adapting pays by a predictable amount, smoother rules capture most of it,
 and mixing in weaker members costs return. The boundary between the two regions can be computed in advance, and agents it was not
-computed for respect it in the H4 markets; in markets calibrated to real indices, whose regimes differ in volatility, they do
+computed for respect it in the H4 markets, with fat tails and with unequal regime lengths; in markets calibrated to real indices, whose regimes differ in volatility, they do
 better than it predicts near the boundary.</p>
 <p>Three practical lessons follow. First, an adaptive allocation needs a regime difference that is large <i>and</i> lasting; at a
 Sharpe-ratio gap of 1 regimes must last several years. Second, position limits matter: they move the boundary in favour of adapting.
@@ -491,13 +526,13 @@ regimes that change volatility, where Section 6.5 shows the gains can be larger.
 each of its decisions marked against a known optimum.</p>
 
 <h2>8. Limitations</h2>
-<p>The benchmark has one risky asset, Gaussian returns within states, and no trading costs; costs would move the boundary against
-adapting. The H4 markets have equal volatility and equal expected regime lengths, and one value of the limits and the average Sharpe
-ratio. E4 has no leverage effect. Settings were chosen with the true score, an advantage no real investor has, so real agents would do
+<p>The benchmark has one risky asset, Gaussian returns within states except in the fat-tailed test, and no trading costs; costs would move the boundary against
+adapting. The H4 markets have equal volatility in both regimes, and one value of the limits and the average Sharpe ratio; fat tails and
+unequal lengths were each tested in one variant only. E4 has no leverage effect. Settings were chosen with the true score, an advantage no real investor has, so real agents would do
 worse. The H4 question was formulated after the H2 and H3 results were known, though tested under rules fixed before its fresh test
 set was drawn. The H2 and H3 test split was re-evaluated after implementation corrections, so those figures are not a first look at
 untouched data; the diversity follow-up (<i>test2</i>), H4 (<i>test3</i>) and E3/E4 (<i>test4</i>) each used a fresh split once.
-H4a is close to a check of the calculation, since rolling Merton is the rule it describes; the weight of evidence is in H4b and H4c.
+H4a is close to a check of the calculation, since rolling Merton is the rule it describes; the weight of evidence is in H4b, H4c and the robustness and calibrated tests.
 The calibrated markets of Section&nbsp;6.7 use price indices without dividends, one US interest rate for every currency, and local
 nominal returns that include high-inflation years (Bovespa from 1993).</p>
 
@@ -508,11 +543,14 @@ by a script in the repository. A live simulator with an interactive dashboard de
 demonstration, not a source of results.</p>
 
 <h2>10. Conclusion</h2>
-<p>A benchmark with an exact answer key turns vague questions about adaptive investing into measurable ones. Uncertainty-aware
-combination and agent disagreement do not help in markets where the signal is weak, and a boundary computed in advance predicts
-where adapting starts to pay, in sign and size, for agents of several kinds. In markets calibrated to 24 real indices
-the boundary's &ldquo;adapt&rdquo; calls all hold, while near the boundary it is too pessimistic. Future work: a boundary that counts
-volatility timing, several assets and correlation shocks, and trading costs.</p>
+<p>We asked when adapting an investment strategy beats a fixed allocation, and the answer rests on three kinds of evidence of
+different strength. <i>Derived:</i> for a long-only investor with a leverage cap, the expected gain of a rolling estimate over the best
+fixed allocation follows from the Sharpe-ratio gap between regimes and their expected length. <i>Shown in simulation:</i> this
+boundary, computed before the experiment, predicted the sign and size of the gain for agents of three kinds, also under fat-tailed
+returns and unequal regime lengths; in markets calibrated to 24 real indices all its &ldquo;adapt&rdquo; calls held, while near the
+boundary it was too pessimistic. In the same simulated markets, uncertainty-aware combination and agent disagreement added nothing
+where the signal is weak. <i>Expected, not tested:</i> that real markets behave like their calibrated versions. Future work: a boundary
+that counts volatility timing, several assets and correlation shocks, and trading costs.</p>
 
 <div class="box"><p><b>Declaration of generative AI use.</b> Generative AI tools were used in the research methods, code and
 analysis, and in drafting the text. The authors specified the hypotheses and protocols, reviewed the code and results, and take
@@ -543,14 +581,16 @@ responsibility for the content.</p></div>
 <p>[21] Y. Freund and R. E. Schapire, &ldquo;A decision-theoretic generalization of on-line learning and an application to boosting,&rdquo; <i>J. Comput. Syst. Sci.</i>, 55(1), 119&ndash;139, 1997.</p>
 <p>[22] E. S. Page, &ldquo;Continuous inspection schemes,&rdquo; <i>Biometrika</i>, 41(1/2), 100&ndash;115, 1954.</p>
 <p>[23] R. P. Adams and D. J. C. MacKay, &ldquo;Bayesian online changepoint detection,&rdquo; arXiv:0710.3742, 2007.</p>
-<p>[24] J. C. Cox, J. E. Ingersoll and S. A. Ross, &ldquo;A theory of the term structure of interest rates,&rdquo; <i>Econometrica</i>, 53(2), 385&ndash;407, 1985.</p>
-<p>[25] E. L. Kaplan and P. Meier, &ldquo;Nonparametric estimation from incomplete observations,&rdquo; <i>J. Am. Stat. Assoc.</i>, 53(282), 457&ndash;481, 1958.</p>
-<p>[26] B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>, Chapman &amp; Hall, 1993.</p>
-<p>[27] B. A. Nosek, C. R. Ebersole, A. C. DeHaven and D. T. Mellor, &ldquo;The preregistration revolution,&rdquo; <i>Proc. Natl. Acad. Sci.</i>, 115(11), 2600&ndash;2606, 2018.</p>
-<p>[28] L. R. Rabiner, &ldquo;A tutorial on hidden Markov models and selected applications in speech recognition,&rdquo; <i>Proc. IEEE</i>, 77(2), 257&ndash;286, 1989.</p>
-<p>[29] A. Moreira and T. Muir, &ldquo;Volatility-managed portfolios,&rdquo; <i>J. Finance</i>, 72(4), 1611&ndash;1644, 2017.</p>
-<p>[30] T. J. Moskowitz, Y. H. Ooi and L. H. Pedersen, &ldquo;Time series momentum,&rdquo; <i>J. Financ. Econ.</i>, 104(2), 228&ndash;250, 2012.</p>
-<p>[31] J. M. Maheu, T. H. McCurdy and Y. Song, &ldquo;Components of bull and bear markets: bull corrections and bear rallies,&rdquo; <i>J. Bus. Econ. Stat.</i>, 30(3), 391&ndash;403, 2012.</p>
+<p>[24] T. M. Cover, &ldquo;Universal portfolios,&rdquo; <i>Math. Finance</i>, 1(1), 1&ndash;29, 1991.</p>
+<p>[25] B. Li and S. C. H. Hoi, &ldquo;Online portfolio selection: a survey,&rdquo; <i>ACM Comput. Surv.</i>, 46(3), 35:1&ndash;35:36, 2014.</p>
+<p>[26] J. C. Cox, J. E. Ingersoll and S. A. Ross, &ldquo;A theory of the term structure of interest rates,&rdquo; <i>Econometrica</i>, 53(2), 385&ndash;407, 1985.</p>
+<p>[27] E. L. Kaplan and P. Meier, &ldquo;Nonparametric estimation from incomplete observations,&rdquo; <i>J. Am. Stat. Assoc.</i>, 53(282), 457&ndash;481, 1958.</p>
+<p>[28] B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>, Chapman &amp; Hall, 1993.</p>
+<p>[29] B. A. Nosek, C. R. Ebersole, A. C. DeHaven and D. T. Mellor, &ldquo;The preregistration revolution,&rdquo; <i>Proc. Natl. Acad. Sci.</i>, 115(11), 2600&ndash;2606, 2018.</p>
+<p>[30] L. R. Rabiner, &ldquo;A tutorial on hidden Markov models and selected applications in speech recognition,&rdquo; <i>Proc. IEEE</i>, 77(2), 257&ndash;286, 1989.</p>
+<p>[31] A. Moreira and T. Muir, &ldquo;Volatility-managed portfolios,&rdquo; <i>J. Finance</i>, 72(4), 1611&ndash;1644, 2017.</p>
+<p>[32] T. J. Moskowitz, Y. H. Ooi and L. H. Pedersen, &ldquo;Time series momentum,&rdquo; <i>J. Financ. Econ.</i>, 104(2), 228&ndash;250, 2012.</p>
+<p>[33] J. M. Maheu, T. H. McCurdy and Y. Song, &ldquo;Components of bull and bear markets: bull corrections and bear rallies,&rdquo; <i>J. Bus. Econ. Stat.</i>, 30(3), 391&ndash;403, 2012.</p>
 </div>
 
 </div>
