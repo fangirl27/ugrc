@@ -61,8 +61,6 @@ python scripts/run_boundary_robust.py   # robustness (Section 6.4)
 python scripts/run_hidden.py            # E3 and E4 (Section 6.5)
 python scripts/benchmark_o3.py          # ranking (Section 6.6)
 python scripts/run_calibrated.py        # calibrated markets (Section 6.7)
-python paper/make_figures.py            # figures from the saved results
-python paper/build.py                   # paper/qrd2027.pdf
 ```
 
 A live simulator with an interactive dashboard shows the markets and agents (`python scripts/dashboard.py`). It is a
