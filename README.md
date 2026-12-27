@@ -3,7 +3,6 @@
 Code, data and results for the paper *When Does Adapting Pay? An Adaptation Boundary for Portfolio Strategies, Tested on a
 Ground-Truth Benchmark* (QRD 2027). Rajavi Gujarathi, Ishan Burhade and Dr. Jayganthan, IIT Madras.
 
-The paper is in [`paper/qrd2027.pdf`](paper/qrd2027.pdf).
 
 ## What this is
 
