@@ -14,7 +14,7 @@ the best fixed allocation.
 ## Results
 
 | Question | Result
-|---|---|---|---|
+|---|---
 | H1: do rolling agents lag after shocks? | depends on the kind of shock, not the agent 
 | H2: do uncertainty- or disagreement-aware allocators help? | no better than plain averaging 
 | H3: is agent disagreement an early warning? | no (AUROC 0.52–0.55, rolling volatility 0.85–1.00)
