@@ -13,20 +13,16 @@ the best fixed allocation.
 
 ## Results
 
-| Question | Result | Paper | Report |
+| Question | Result
 |---|---|---|---|
-| H1: do rolling agents lag after shocks? | depends on the kind of shock, not the agent | 6.1 | [`docs/3_agents_hidden_regimes_H1.md`](docs/3_agents_hidden_regimes_H1.md) |
-| H2: do uncertainty- or disagreement-aware allocators help? | no better than plain averaging | 6.2 | [`docs/4_combining_and_early_warning_H2_H3.md`](docs/4_combining_and_early_warning_H2_H3.md), [`docs/5_diverse_agents_H2_H3.md`](docs/5_diverse_agents_H2_H3.md) |
-| H3: is agent disagreement an early warning? | no (AUROC 0.52–0.55, rolling volatility 0.85–1.00) | 6.3 | same as H2 |
-| H4: does the adaptation boundary predict the gain? | supported: 17 of 17 markets for three agents, correlation 0.999 | 6.4 | [`docs/6_adaptation_boundary_H4.md`](docs/6_adaptation_boundary_H4.md) |
-| Robustness: fat tails, unequal regime lengths | supported for all three agents | 6.4 | `evals/boundary_robust_final/` |
-| Jumps and stochastic volatility (E3, E4) | only the HMM and BOCPD beat the fixed mix in E3; no agent in E4 | 6.5 | [`docs/7_jumps_and_stochastic_vol.md`](docs/7_jumps_and_stochastic_vol.md) |
-| Ranked benchmark | no policy is best everywhere | 6.6 | [`docs/8_ranked_benchmark.md`](docs/8_ranked_benchmark.md) |
-| Markets calibrated to 24 real indices | every "adapt" call holds; near the boundary the formula is too pessimistic | 6.7 | `evals/calibrated_final/` |
-
-The simulator, oracles and metrics are checked in [`docs/1_simulator_and_oracle.md`](docs/1_simulator_and_oracle.md) and
-[`docs/2_metrics.md`](docs/2_metrics.md). Every hypothesis and pass rule was written in [`DECISIONS.md`](DECISIONS.md)
-before its test data was used.
+| H1: do rolling agents lag after shocks? | depends on the kind of shock, not the agent 
+| H2: do uncertainty- or disagreement-aware allocators help? | no better than plain averaging 
+| H3: is agent disagreement an early warning? | no (AUROC 0.52–0.55, rolling volatility 0.85–1.00)
+| H4: does the adaptation boundary predict the gain? | supported: 17 of 17 markets for three agents, correlation 0.999 
+| Robustness: fat tails, unequal regime lengths | supported for all three agents 
+| Jumps and stochastic volatility (E3, E4) | only the HMM and BOCPD beat the fixed mix in E3; no agent in E4 
+| Ranked benchmark | no policy is best everywhere 
+| Markets calibrated to 24 real indices | every "adapt" call holds; near the boundary the formula is too pessimistic 
 
 ## Layout
 
